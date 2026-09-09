@@ -8,7 +8,7 @@
 
     <PropertyGroup>
         <Authors>Puni.sh</Authors>
-        <Version>1.6.4.4</Version>
+        <Version>1.6.4.5</Version>
         <LangVersion>preview</LangVersion>
         <TargetFramework>net9.0-windows</TargetFramework>
     </PropertyGroup>
