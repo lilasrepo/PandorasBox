@@ -38,8 +38,13 @@ public class PandorasBox : IDalamudPlugin
         _ = framework.RunOnFrameworkThread(() =>
         {
             ECommonsMain.Init(pluginInterface, P, ECommons.Module.All);
-            // TODO(api12): AllaganLib.GameSheets 1.3.12 SheetManager ctor signature differs from 2.x;
-            // sheetManager not referenced elsewhere in PandorasBox, so initialization skipped.
+            // porting-note(api13): AllaganLib.GameSheets 2.x (upstream) is net10-only, so TC stays on 1.3.12,
+            // whose SheetManager ctor takes no plugin interface. DisableKnownGlam reads its ItemInfoCache
+            // (outfit detection), so it must be built -- the api12-era note that skipped it was wrong.
+            sheetManager = new(Svc.Data.GameData, new()
+            {
+                BuildItemInfoCache = true,
+            });
             Initialize();
         });
     }
