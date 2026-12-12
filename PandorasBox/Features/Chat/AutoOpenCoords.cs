@@ -13,40 +13,39 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using static ECommons.ExcelServices.TerritoryIntendedUseEnum;
+using Dalamud.Game.ClientState.Conditions;
 
 namespace PandorasBox.Features.ChatFeature;
 
-internal class AutoOpenCoords : Feature
-{
+internal class AutoOpenCoords : Feature<AutoOpenCoords.Configs> {
     public override string Name => "Auto-Open Map Coords";
-
     public override string Description => "Automatically opens the map to coordinates posted in chat.";
-
     public override FeatureType FeatureType => FeatureType.ChatFeature;
-
-    public Configs Config { get; private set; } = null!;
-
     public override bool UseAutoConfig => false;
 
-    public class Configs : FeatureConfig
-    {
+    public class Configs : FeatureConfig {
         [FeatureConfigOption("Include Sonar links")]
         public bool IncludeSonar = false;
 
         [FeatureConfigOption("Set <flag> without opening the map")]
         public bool DontOpenMap = false;
 
+        [FeatureConfigOption("Disable while in combat")]
+        public bool DisableInCombat = false;
+
         [FeatureConfigOption("Ignore <pos> flags")]
         public bool IgnorePOS = false;
 
-        public List<XivChatType> FilteredChannels = new();
+        public List<XivChatType> FilteredChannels = [];
     }
 
-    public List<MapLinkMessage> MapLinkMessageList = new();
-    private readonly int filterDupeTimeout = 5;
+    public List<MapLinkMessage> MapLinkMessageList = [];
+    // A repeat of the same flag inside this window is ignored. Kept short because hunt marks share
+    // spawn points, so the next instance or train can legitimately post the same coordinates.
+    private static readonly TimeSpan FilterDupeTimeout = TimeSpan.FromSeconds(30);
 
-    public List<XivChatType> HiddenChatType = new()
-    {
+    public List<XivChatType> HiddenChatType =
+    [
         XivChatType.None,
         XivChatType.CustomEmote,
         XivChatType.StandardEmote,
@@ -55,19 +54,16 @@ internal class AutoOpenCoords : Feature
         XivChatType.GatheringSystemMessage,
         XivChatType.ErrorMessage,
         XivChatType.RetainerSale
-    };
+    ];
 
-    private void OnChatMessage(XivChatType type, int senderId, ref SeString sender, ref SeString message, ref bool isHandled)
-    {
+    private void OnChatMessage(IHandleableChatMessage handler) {
         var hasMapLink = false;
         float coordX = 0;
         float coordY = 0;
         float scale = 100;
         MapLinkPayload maplinkPayload = null!;
-        foreach (var payload in message.Payloads)
-        {
-            if (payload is MapLinkPayload mapLinkload)
-            {
+        foreach (var payload in handler.Message.Payloads) {
+            if (payload is MapLinkPayload mapLinkload) {
                 maplinkPayload = mapLinkload;
                 hasMapLink = true;
                 // float fudge = 0.05f;
@@ -80,12 +76,11 @@ internal class AutoOpenCoords : Feature
             }
         }
 
-        var messageText = message.TextValue;
-        if (hasMapLink)
-        {
+        var messageText = handler.Message.TextValue;
+        if (hasMapLink) {
             var newMapLinkMessage = new MapLinkMessage(
-                    type,
-                    sender.TextValue,
+                    handler.LogKind,
+                    handler.Sender.TextValue,
                     messageText,
                     coordX,
                     coordY,
@@ -96,105 +91,121 @@ internal class AutoOpenCoords : Feature
                 );
 
             var filteredOut = false;
-            if (sender.TextValue.ToLower() == "sonar" && !Config.IncludeSonar)
+            if (handler.Sender.TextValue.ToLower() == "sonar" && !Config.IncludeSonar)
                 filteredOut = true;
 
-            var alreadyInList = MapLinkMessageList.Any(w =>
-            {
-                var sameText = w.Text == newMapLinkMessage.Text;
-                var timeoutMin = new TimeSpan(0, filterDupeTimeout, 0);
-                if (newMapLinkMessage.RecordTime < w.RecordTime + timeoutMin)
-                {
-                    var sameX = (int)(w.X * 10) == (int)(newMapLinkMessage.X * 10);
-                    var sameY = (int)(w.Y * 10) == (int)(newMapLinkMessage.Y * 10);
-                    var sameTerritory = w.TerritoryId == newMapLinkMessage.TerritoryId;
-                    return sameTerritory && sameX && sameY;
-                }
-                return sameText;
+            MapLinkMessageList.RemoveAll(w => w.RecordTime + FilterDupeTimeout < newMapLinkMessage.RecordTime);
+
+            var alreadyInList = MapLinkMessageList.Any(w => {
+                var sameX = (int)(w.X * 10) == (int)(newMapLinkMessage.X * 10);
+                var sameY = (int)(w.Y * 10) == (int)(newMapLinkMessage.Y * 10);
+                return w.TerritoryId == newMapLinkMessage.TerritoryId && sameX && sameY;
             });
 
             if (alreadyInList) filteredOut = true;
-            if (!filteredOut && Config.FilteredChannels.IndexOf(type) != -1) filteredOut = true;
-            if (!filteredOut)
-            {
+            if (!filteredOut && Config.FilteredChannels.IndexOf(handler.LogKind) != -1) filteredOut = true;
+            if (!filteredOut) {
                 if (Config.IgnorePOS && newMapLinkMessage.Text.Contains("Z:")) return;
 
-                MapLinkMessageList.Add(newMapLinkMessage);
-                PlaceMapMarker(newMapLinkMessage);
+                // Only remember flags that were actually placed, so one skipped in combat or in a duty
+                // isn't then treated as a duplicate when it is posted again.
+                if (PlaceMapMarker(newMapLinkMessage))
+                    MapLinkMessageList.Add(newMapLinkMessage);
             }
         }
-
-        try
-        {
-            foreach (var mapLink in MapLinkMessageList.ToList())
-                if (mapLink.RecordTime.Add(new TimeSpan(0, filterDupeTimeout, 0)) < DateTime.Now)
-                    MapLinkMessageList.Remove(mapLink);
-        }
-        catch (Exception ex) { ex.Log(); }
     }
 
-    public unsafe void PlaceMapMarker(MapLinkMessage maplinkMessage)
-    {
-        // API12 forward-port: walk-back ECommons doesn't expose
-        // Player.TerritoryIntendedUseEnum; drop the city/inn/etc. guard.
-        // The marker placement still works in non-city zones, just unfiltered.
+    public unsafe bool PlaceMapMarker(MapLinkMessage maplinkMessage) {
+        if (Config.DisableInCombat && Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat])
+            return false;
+
+        if (Player.TerritoryIntendedUse is not (City_Area or Open_World or Inn or Starting_Area or Housing_Instances or Residential_Area or Chocobo_Square or Gold_Saucer or Diadem or Barracks)) {
+            Svc.Log.Debug($"Not in a city area, skipping map marker placement.");
+            return false;
+        }
         Svc.Log.Debug($"Viewing {maplinkMessage.Text}");
         var map = Svc.Data.GetExcelSheet<TerritoryType>().GetRow(maplinkMessage.TerritoryId).Map;
+        var agentMap = AgentMap.Instance();
+
+        if (Config.DontOpenMap) {
+            agentMap->SetFlagMapMarker(maplinkMessage.TerritoryId, map.RowId, maplinkMessage.X, maplinkMessage.Y);
+            return true;
+        }
+
         var maplink = new MapLinkPayload(maplinkMessage.TerritoryId, map.RowId, maplinkMessage.X, maplinkMessage.Y);
-
         Svc.GameGui.OpenMapWithMapLink(maplink);
-        if (Config.DontOpenMap)
-            AgentMap.Instance()->HideAddon();
-
+        return true;
     }
 
-    public override void Enable()
-    {
-        Config = LoadConfig<Configs>() ?? new Configs();
-        Svc.Chat.ChatMessage += OnChatMessage;
+    public override void Enable() {
+        TcChat.Subscribe(OnChatMessage); // porting-note(api13): API15 chat API -> TcCompat/ChatCompat.cs
         base.Enable();
     }
 
-    public override void Disable()
-    {
-        SaveConfig(Config);
-        Svc.Chat.ChatMessage -= OnChatMessage;
+    private int debugTerritory;
+    private float debugX = 20f, debugY = 20f;
+
+    public override void DrawDebug() {
+        var use = Player.TerritoryIntendedUse;
+        DebugTools.Check("This zone allows placing flags", use is City_Area or Open_World or Inn or Starting_Area or Housing_Instances or Residential_Area or Chocobo_Square or Gold_Saucer or Diadem or Barracks, use.ToString());
+        DebugTools.Check("Combat allows it", !(Config.DisableInCombat && Svc.Condition[ConditionFlag.InCombat]));
+
+        DebugTools.Group("Flags placed recently (the same flag again within 30s is ignored)");
+        if (MapLinkMessageList.Count == 0) DebugTools.Hint("None.");
+        else {
+            using var table = DebugTools.Table("###links", MapLinkMessageList.Count, "When", "From", "Channel", "Place", "X", "Y");
+            if (table)
+                foreach (var m in MapLinkMessageList)
+                    DebugTools.Row(m.RecordTime, m.Sender, m.ChatType, m.PlaceName, m.X, m.Y);
+        }
+        if (DebugTools.Button("Forget them", MapLinkMessageList.Count > 0)) MapLinkMessageList.Clear();
+
+        DebugTools.Group("Place a test flag");
+        if (debugTerritory == 0) debugTerritory = (int)Svc.ClientState.TerritoryType;
+        DebugTools.InputInt("Territory", ref debugTerritory);
+        var place = Svc.Data.GetExcelSheet<TerritoryType>().TryGetRow((uint)debugTerritory, out var territory) ? territory.PlaceName.ValueNullable?.Name.ExtractText() ?? "" : "";
+        DebugTools.Value("Zone", place.Length > 0 ? place : "(unknown territory)");
+        DebugTools.InputFloat("X", ref debugX);
+        DebugTools.InputFloat("Y", ref debugY);
+        if (DebugTools.Button("Place it, as a chat link would", place.Length > 0)) {
+            var placed = PlaceMapMarker(new MapLinkMessage(XivChatType.Debug, "Debug", "Debug", debugX, debugY, 100, (uint)debugTerritory, place, DateTime.Now));
+            Svc.Log.Debug($"[{Name}] Test flag {(placed ? "placed" : "skipped by the checks above")}");
+        }
+    }
+
+    public override void Disable() {
+        TcChat.Unsubscribe(OnChatMessage);
         MapLinkMessageList.Clear();
         base.Disable();
     }
 
-    protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) =>
-    {
+    protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
         hasChanged |= ImGui.Checkbox("Include Sonar links", ref Config.IncludeSonar);
         hasChanged |= ImGui.Checkbox("Ignore <pos> flags", ref Config.IgnorePOS);
         hasChanged |= ImGui.Checkbox("Set <flag> without opening the map", ref Config.DontOpenMap);
+        hasChanged |= ImGui.Checkbox("Disable while in combat", ref Config.DisableInCombat);
 
-        if (ImGui.CollapsingHeader("Channel Filters (Whitelist)"))
-        {
+        if (ImGui.CollapsingHeader("Channel Filters (Whitelist)")) {
             ImGui.Indent();
-            foreach (XivChatType chatType in Enum.GetValues(typeof(XivChatType)))
-            {
+            foreach (XivChatType chatType in Enum.GetValues<XivChatType>()) {
                 if (HiddenChatType.IndexOf(chatType) != -1) continue;
 
                 var chatTypeName = Enum.GetName(typeof(XivChatType), chatType);
                 var checkboxClicked = Config.FilteredChannels.IndexOf(chatType) == -1;
 
-                if (ImGui.Checkbox(chatTypeName + "##filter", ref checkboxClicked))
-                {
+                if (ImGui.Checkbox(chatTypeName + "##filter", ref checkboxClicked)) {
                     hasChanged = true;
-                    Config.FilteredChannels = Config.FilteredChannels.Distinct().ToList();
+                    Config.FilteredChannels = [.. Config.FilteredChannels.Distinct()];
 
-                    if (checkboxClicked)
-                    {
+                    if (checkboxClicked) {
                         if (Config.FilteredChannels.IndexOf(chatType) != -1)
                             Config.FilteredChannels.Remove(chatType);
                     }
-                    else if (Config.FilteredChannels.IndexOf(chatType) == -1)
-                    {
+                    else if (Config.FilteredChannels.IndexOf(chatType) == -1) {
                         Config.FilteredChannels.Add(chatType);
                     }
 
-                    Config.FilteredChannels = Config.FilteredChannels.Distinct().ToList();
+                    Config.FilteredChannels = [.. Config.FilteredChannels.Distinct()];
                     Config.FilteredChannels.Sort();
                 }
             }
@@ -203,30 +214,16 @@ internal class AutoOpenCoords : Feature
     };
 }
 
-public class MapLinkMessage
-{
+public class MapLinkMessage(XivChatType chatType, string sender, string text, float x, float y, float scale, uint territoryId, string placeName, DateTime recordTime) {
     public static MapLinkMessage Empty => new(0, string.Empty, string.Empty, 0, 0, 100, 0, string.Empty, DateTime.Now);
 
-    public XivChatType ChatType;
-    public string Sender;
-    public string Text;
-    public float X;
-    public float Y;
-    public float Scale;
-    public uint TerritoryId;
-    public string PlaceName;
-    public DateTime RecordTime;
-
-    public MapLinkMessage(XivChatType chatType, string sender, string text, float x, float y, float scale, uint territoryId, string placeName, DateTime recordTime)
-    {
-        ChatType = chatType;
-        Sender = sender;
-        Text = text;
-        X = x;
-        Y = y;
-        Scale = scale;
-        TerritoryId = territoryId;
-        PlaceName = placeName;
-        RecordTime = recordTime;
-    }
+    public XivChatType ChatType = chatType;
+    public string Sender = sender;
+    public string Text = text;
+    public float X = x;
+    public float Y = y;
+    public float Scale = scale;
+    public uint TerritoryId = territoryId;
+    public string PlaceName = placeName;
+    public DateTime RecordTime = recordTime;
 }

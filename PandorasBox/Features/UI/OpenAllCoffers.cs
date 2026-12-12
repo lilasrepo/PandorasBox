@@ -4,151 +4,107 @@ using Dalamud.Game.Text.SeStringHandling.Payloads;
 using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
-using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Excel.Sheets;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
 using System.Collections.Generic;
 
+namespace PandorasBox.Features.UI;
 
-namespace PandorasBox.Features.UI
-{
-    public class OpenAllCoffers : Feature
-    {
-        public override string Name => $@"Add ""Open All"" to Coffers";
+public class OpenAllCoffers : Feature {
+    public override string Name => $@"Add ""Open All"" to Coffers";
 
-        public override string Description => $@"Adds an ""Open All"" option to the right click menu of various items that stack and can be opened from the inventory.";
+    public override string Description => $@"Adds an ""Open All"" option to the right click menu of various items that stack and can be opened from the inventory.";
 
-        public override FeatureType FeatureType => FeatureType.UI;
+    public override FeatureType FeatureType => FeatureType.UI;
 
-        private IContextMenu contextMenu;
+    private static readonly SeString OpenString = new SeString(PandoraPayload.Payloads.ToArray()).Append(new TextPayload("Open All"));
 
-        private static readonly SeString OpenString = new SeString(PandoraPayload.Payloads.ToArray()).Append(new TextPayload("Open All"));
+    public override void Enable() {
+        Svc.ContextMenu.OnMenuOpened += AddInventoryItem;
+        base.Enable();
+    }
 
-        public override void Enable()
-        {
-            contextMenu = Svc.ContextMenu;
-            contextMenu.OnMenuOpened += AddInventoryItem;
-            base.Enable();
-        }
+    private void AddInventoryItem(IMenuOpenedArgs args) {
+        if (args.MenuType != ContextMenuType.Inventory) return;
+        var argItem = ((MenuTargetInventory)args.Target).TargetItem!.Value;
+        var item = CheckInventoryItem(argItem.ItemId);
+        if (item != null)
+            args.AddMenuItem(item);
+    }
 
-        private void AddInventoryItem(IMenuOpenedArgs args)
-        {
-            if (args.MenuType != ContextMenuType.Inventory) return;
-            var argItem = ((MenuTargetInventory)args.Target).TargetItem!.Value;
-            var item = CheckInventoryItem(argItem.ItemId);
-            if (item != null)
-                args.AddMenuItem(item);
-        }
+    // Stacking items that are opened from the inventory, such as coffers.
+    private static bool CanOpenAll(uint itemId) =>
+        Svc.Data.GetExcelSheet<Item>().TryGetRow(itemId, out var sheetItem)
+        && sheetItem.StackSize > 1
+        && sheetItem.ItemAction.RowId is 388 or 367 or 2462;
 
-        private MenuItem CheckInventoryItem(uint ItemId)
-        {
-            if (Svc.Data.GetExcelSheet<Item>().FindFirst(x => x.RowId == ItemId, out var sheetItem))
-            {
-                if (sheetItem.StackSize <= 1) return null;
-                if (sheetItem.ItemAction.RowId is 388 or 367 or 2462)
-                {
-                    var menuItem = new MenuItem();
-                    menuItem.Name = OpenString;
-                    menuItem.OnClicked += _ => TaskManager.Enqueue(() => OpenItem(ItemId));
-                    return menuItem;
-                }
-            }
+    private MenuItem? CheckInventoryItem(uint ItemId) {
+        if (!CanOpenAll(ItemId)) return null;
 
+        var menuItem = new MenuItem {
+            Name = OpenString
+        };
+        menuItem.OnClicked += _ => TaskManager.Enqueue(() => OpenItem(ItemId));
+        return menuItem;
+    }
+
+    private unsafe bool? OpenItem(uint ItemId) {
+        var invId = AgentModule.Instance()->GetAgentByInternalId(AgentId.Inventory)->GetAddonId();
+
+        if (IsMoving()) {
             return null;
         }
 
-        private unsafe bool? OpenItem(uint ItemId)
-        {
-            var invId = AgentModule.Instance()->GetAgentByInternalId(AgentId.Inventory)->GetAddonId();
-
-            if (IsMoving())
-            {
-                return null;
-            }
-
-            if (!IsInventoryFree())
-            {
-                return null;
-            }
-
-            if (InventoryManager.Instance()->GetInventoryItemCount(ItemId) == 0)
-            {
-                return true;
-            }
-            if (!GetAddonByID(invId)->IsVisible)
-            {
-                return null;
-            }
-
-            var inventories = new List<InventoryType>
-            {
-                InventoryType.Inventory1,
-                InventoryType.Inventory2,
-                InventoryType.Inventory3,
-                InventoryType.Inventory4,
-            };
-
-            foreach (var inv in inventories)
-            {
-                var container = InventoryManager.Instance()->GetInventoryContainer(inv);
-                for (var i = 0; i < container->Size; i++)
-                {
-                    var item = container->GetInventorySlot(i);
-
-                    if (item->ItemId == ItemId)
-                    {
-                        var ag = AgentInventoryContext.Instance();
-                        ag->OpenForItemSlot(container->Type, i,0, AgentModule.Instance()->GetAgentByInternalId(AgentId.Inventory)->GetAddonId());
-                        var contextMenu = (AtkUnitBase*)Svc.GameGui.GetAddonByName("ContextMenu", 1).Address;
-                        if (contextMenu != null)
-                        {
-                            var values = stackalloc AtkValue[5];
-                            values[0] = new AtkValue()
-                            {
-                                Type = FFXIVClientStructs.FFXIV.Component.GUI.ValueType.Int,
-                                Int = 0
-                            };
-                            values[1] = new AtkValue()
-                            {
-                                Type = FFXIVClientStructs.FFXIV.Component.GUI.ValueType.Int,
-                                UInt = 0
-                            };
-                            values[2] = new AtkValue()
-                            {
-                                Type = FFXIVClientStructs.FFXIV.Component.GUI.ValueType.Int,
-                                Int = 0
-                            };
-                            values[3] = new AtkValue()
-                            {
-                                Type = FFXIVClientStructs.FFXIV.Component.GUI.ValueType.Int,
-                                Int = 0
-                            };
-                            values[4] = new AtkValue()
-                            {
-                                Type = FFXIVClientStructs.FFXIV.Component.GUI.ValueType.Int,
-                                UInt = 0
-                            };
-                            contextMenu->FireCallback(5, values, true);
-
-                            TaskManager.Enqueue(() => !Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Casting]);
-                            TaskManager.Enqueue(() => ActionManager.Instance()->GetActionStatus(ActionType.Item, ItemId, Svc.ClientState.LocalPlayer.GameObjectId) == 0);
-                            TaskManager.Enqueue(() => ActionManager.Instance()->AnimationLock == 0);
-                            TaskManager.Enqueue(() => OpenItem(ItemId));
-
-                            return true;
-                        }
-                    }
-                }
-            }
-
-            return false;
+        if (!IsInventoryFree()) {
+            return null;
         }
 
-        public override void Disable()
-        {
-            contextMenu.OnMenuOpened -= AddInventoryItem;
-            base.Disable();
+        if (InventoryManager.Instance()->GetInventoryItemCount(ItemId) == 0) {
+            return true;
         }
+
+        TaskManager.Enqueue(() => !Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Casting]);
+        TaskManager.Enqueue(() => GetActionStatus(ActionType.Item, ItemId, LocalPlayer!.GameObjectId) == 0);
+        TaskManager.Enqueue(() => ActionManager.Instance()->AnimationLock == 0);
+        TaskManager.Enqueue(() => OpenItem(ItemId));
+
+        AgentInventoryContext.Instance()->UseItem(ItemId);
+
+        return true;
+    }
+
+    public override unsafe void DrawDebug() {
+        DebugTools.Value("Free inventory slots", GetInventoryFreeSlotCount());
+        DebugTools.Check("Standing still", !IsMoving());
+
+        var im = InventoryManager.Instance();
+        var openable = new SortedSet<uint>();
+        foreach (var type in new[] { InventoryType.Inventory1, InventoryType.Inventory2, InventoryType.Inventory3, InventoryType.Inventory4 }) {
+            var container = im->GetInventoryContainer(type);
+            for (var i = 0; i < container->Size; i++) {
+                var id = container->GetInventorySlot(i)->ItemId;
+                if (id != 0 && CanOpenAll(id)) openable.Add(id);
+            }
+        }
+        DebugTools.Group("Items that get the Open All option");
+        if (openable.Count == 0) {
+            DebugTools.Hint("None in your inventory.");
+            return;
+        }
+        using var table = DebugTools.Table("###openable", openable.Count, "Item", "Carried", "");
+        if (!table) return;
+        foreach (var id in openable) {
+            DebugTools.BeginRow();
+            DebugTools.Cell(DebugTools.ItemName(id));
+            DebugTools.Cell(im->GetInventoryItemCount(id));
+            DebugTools.Cell();
+            if (DebugTools.SmallButton("Open all", id)) TaskManager.Enqueue(() => OpenItem(id));
+        }
+    }
+
+    public override void Disable() {
+        Svc.ContextMenu.OnMenuOpened -= AddInventoryItem;
+        base.Disable();
     }
 }

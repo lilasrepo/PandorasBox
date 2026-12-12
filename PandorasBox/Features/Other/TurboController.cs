@@ -1,116 +1,135 @@
 using Dalamud.Game.ClientState.GamePad;
 using Dalamud.Hooking;
+using Dalamud.Interface.Components;
 using ECommons.DalamudServices;
 using ECommons.Gamepad;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
+using FFXIVClientStructs.FFXIV.Client.UI;
 using Dalamud.Bindings.ImGui;
 using PandorasBox.FeaturesSetup;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
-namespace PandorasBox.Features.Other
-{
-    internal class TurboController : Feature
-    {
-        public override string Name { get; } = "Turbo Controller";
-        public override string Description { get; } = "Enable rapid fire button presses on controller by holding down a button.";
+namespace PandorasBox.Features.Other;
 
-        public override FeatureType FeatureType => FeatureType.Other;
+internal class TurboController : Feature<TurboController.Configs> {
+    public override string Name { get; } = "Turbo Controller";
+    public override string Description { get; } = "Enable rapid fire button presses on controller by holding down a button.";
 
-        private Hook<PadDeviceInterface.Delegates.Poll>? gamepadPoll;
-        private delegate int ControllerPoll(IntPtr controllerInput);
+    public override FeatureType FeatureType => FeatureType.Other;
 
-        private long ThrottleTime { get; set; } = Environment.TickCount64;
+    // porting-note(api13): CS 6966 names vtable slot 2 (+0x10) Poll (returns nint); the international CS calls the same slot Update (void).
+    private Hook<PadDeviceInterface.Delegates.Poll>? gamepadPoll;
+    private delegate int ControllerPoll(IntPtr controllerInput);
 
-        public class Configs : FeatureConfig
-        {
-            public int Throttle = 250;
+    private long ThrottleTime { get; set; } = Environment.TickCount64;
 
-            public List<GamepadButtons> ExcludedButtons = new();
+    public class Configs : FeatureConfig {
+        public int Throttle = 250;
 
-            public bool CombatOnly = false;
-        }
+        public List<GamepadButtons> ExcludedButtons = [];
 
-        public Configs Config { get; set; } = null!;
+        public bool CombatOnly = false;
 
-        public override bool UseAutoConfig => false;
-        public override unsafe void Enable()
-        {
-            Config = LoadConfig<Configs>() ?? new Configs();
-            gamepadPoll ??= HookFromVTable<PadDeviceInterface.Delegates.Poll>(PadDevice.StaticVirtualTablePointer, 2, GamepadPollDetour);
-            gamepadPoll?.Enable();
-            base.Enable();
-        }
+        public bool CrossHotbarOnly = false;
+    }
 
-        private unsafe nint GamepadPollDetour(PadDeviceInterface* gamepadInput)
-        {
-            var input = (PadDevice*)gamepadInput;
+    public override bool UseAutoConfig => false;
+    public override unsafe void Enable() {
+        gamepadPoll ??= Svc.Hook.HookFromAddress<PadDeviceInterface.Delegates.Poll>((nint)PadDevice.StaticVirtualTablePointer->Poll, GamepadPollDetour);
+        gamepadPoll?.Enable();
+        base.Enable();
+    }
 
-            if (Config.CombatOnly && !Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat])
-                return gamepadPoll!.Original(gamepadInput);
+    private unsafe nint GamepadPollDetour(PadDeviceInterface* gamepadInput) {
+        var input = (PadDevice*)gamepadInput;
 
-            foreach (var btn in GamePad.ControllerButtons)
-            {
-                if (GamePad.IsButtonHeld(btn.Key))
-                {
-                    if (Config.ExcludedButtons.Contains(btn.Key))
-                        continue;
-
-                    if (Environment.TickCount64 >= ThrottleTime)
-                    {
-                        ThrottleTime = Environment.TickCount64 + Config.Throttle;
-                        input->GamepadInputData.Buttons -= (ushort)btn.Key;
-                    }
-                }
-            }
-
+        if (Config.CombatOnly && !Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat]) {
             return gamepadPoll!.Original(gamepadInput);
         }
 
-        protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) =>
-        {
-            if (ImGui.InputInt("Interval (ms)", ref Config.Throttle, 10, 50))
-                hasChanged = true;
+        if (Config.CrossHotbarOnly && !IsCrossHotbarActive()) {
+            return gamepadPoll!.Original(gamepadInput);
+        }
 
-            if (ImGui.Checkbox("In Combat Only", ref Config.CombatOnly))
-                hasChanged = true;
+        foreach (var btn in GamePad.ControllerButtons) {
+            if (GamePad.IsButtonHeld(btn.Key)) {
+                if (Config.ExcludedButtons.Contains(btn.Key))
+                    continue;
 
-            ImGui.Spacing();
-            ImGui.Text("Excluded Buttons");
-            ImGui.Columns(4);
-            foreach (var btn in GamePad.ControllerButtons)
-            {
-                if (btn.Key == GamepadButtons.None) continue;
+                // These are what hold the cross hotbar open, so pulsing them would close it.
+                if (Config.CrossHotbarOnly && btn.Key is GamepadButtons.L2 or GamepadButtons.R2)
+                    continue;
 
-                bool excluded = Config.ExcludedButtons.Contains(btn.Key);
-                if (ImGui.Checkbox($"{btn.Value}", ref excluded))
-                {
-                    if (excluded)
-                        Config.ExcludedButtons.Add(btn.Key);
-                    else
-                        Config.ExcludedButtons.RemoveAll(x => x == btn.Key);
-
-                    hasChanged = true;
+                if (Environment.TickCount64 >= ThrottleTime) {
+                    ThrottleTime = Environment.TickCount64 + Config.Throttle;
+                    input->GamepadInputData.Buttons -= (ushort)btn.Key;
                 }
+            }
+        }
 
-                ImGui.NextColumn();
+        return gamepadPoll!.Original(gamepadInput);
+    }
+
+    // True while a cross hotbar set is selected: a trigger held, both held, or a double tap (WXHB).
+    private static unsafe bool IsCrossHotbarActive() {
+        var addon = (AddonActionCross*)Svc.GameGui.GetAddonByName("_ActionCross").Address;
+        return addon != null && addon->Selected != ActionCrossSelect.None;
+    }
+
+    protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
+        if (ImGui.InputInt("Interval (ms)", ref Config.Throttle, 10, 50))
+            hasChanged = true;
+
+        if (ImGui.Checkbox("In Combat Only", ref Config.CombatOnly))
+            hasChanged = true;
+
+        if (ImGui.Checkbox("Only While Cross Hotbar Is Active", ref Config.CrossHotbarOnly))
+            hasChanged = true;
+        ImGuiComponents.HelpMarker("Only applies while a cross hotbar set is selected. L2 / LT and R2 / RT are never affected with this on.");
+
+        ImGui.Spacing();
+        ImGui.Text("Excluded Buttons");
+        ImGui.Columns(4);
+        foreach (var btn in GamePad.ControllerButtons) {
+            if (btn.Key == GamepadButtons.None) continue;
+
+            bool excluded = Config.ExcludedButtons.Contains(btn.Key);
+            if (ImGui.Checkbox($"{btn.Value}", ref excluded)) {
+                if (excluded)
+                    Config.ExcludedButtons.Add(btn.Key);
+                else
+                    Config.ExcludedButtons.RemoveAll(x => x == btn.Key);
+
+                hasChanged = true;
             }
 
-            ImGui.Columns(1);
-
-        };
-
-        public override void Disable()
-        {
-            SaveConfig(Config);
-            gamepadPoll?.Disable();
-            base.Disable();
+            ImGui.NextColumn();
         }
 
-        public override void Dispose()
-        {
-            gamepadPoll?.Dispose();
-            base.Dispose();
-        }
+        ImGui.Columns(1);
+
+    };
+
+    public override unsafe void DrawDebug() {
+        var inCombat = Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat];
+        DebugTools.Check("Combat allows it", !Config.CombatOnly || inCombat, inCombat ? "in combat" : "out of combat");
+        var cross = IsCrossHotbarActive();
+        DebugTools.Check("Cross hotbar allows it", !Config.CrossHotbarOnly || cross, cross ? "a set is selected" : "no set selected");
+        var held = GamePad.ControllerButtons.Where(b => b.Key != GamepadButtons.None && GamePad.IsButtonHeld(b.Key)).Select(b => b.Value).ToList();
+        DebugTools.Value("Buttons held", held.Count == 0 ? "(none)" : string.Join(", ", held));
+        DebugTools.Value("Left alone", Config.ExcludedButtons.Count == 0 ? "(none)" : string.Join(", ", Config.ExcludedButtons));
+        DebugTools.Value("Next pulse in", $"{Math.Max(0, ThrottleTime - Environment.TickCount64)}ms");
+    }
+
+    public override void Disable() {
+        gamepadPoll?.Disable();
+        base.Disable();
+    }
+
+    public override void Dispose() {
+        gamepadPoll?.Dispose();
+        base.Dispose();
     }
 }

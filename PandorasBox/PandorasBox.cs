@@ -1,64 +1,67 @@
-using AllaganLib.GameSheets.Service;
 using Dalamud.Game.Command;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using ECommons;
 using ECommons.DalamudServices;
+using PandorasBox.Helpers;
 using PandorasBox.Features;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.IPC;
 using PandorasBox.UI;
 using PunishLib;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 
 namespace PandorasBox;
 
-public class PandorasBox : IDalamudPlugin
-{
+public class PandorasBox : IDalamudPlugin {
     public string Name => "Pandora's Box";
     private const string CommandName = "/pandora";
     internal WindowSystem Ws;
     internal MainWindow MainWindow;
-    internal static SheetManager? sheetManager;
+    private bool kamiToolKitReady;
 
     public static PandorasBox P { get; private set; } = null!;
     public static Configuration Config { get; private set; } = null!;
 
     public List<FeatureProvider> FeatureProviders = [];
-    private FeatureProvider provider;
+    private readonly FeatureProvider provider;
     public IEnumerable<BaseFeature> Features => FeatureProviders.Where(x => !x.Disposed).SelectMany(x => x.Features).OrderBy(x => x.Name);
-    public PandorasBox(IDalamudPluginInterface pluginInterface, IFramework framework)
-    {
+    public PandorasBox(IDalamudPluginInterface pluginInterface, IFramework framework) {
         P = this;
         Ws = new();
         MainWindow = new();
         provider = new FeatureProvider(Assembly.GetExecutingAssembly());
-        _ = framework.RunOnFrameworkThread(() =>
-        {
-            ECommonsMain.Init(pluginInterface, P, ECommons.Module.All);
-            // porting-note(api13): AllaganLib.GameSheets 2.x (upstream) is net10-only, so TC stays on 1.3.12,
-            // whose SheetManager ctor takes no plugin interface. DisableKnownGlam reads its ItemInfoCache
-            // (outfit detection), so it must be built -- the api12-era note that skipped it was wrong.
-            sheetManager = new(Svc.Data.GameData, new()
-            {
-                BuildItemInfoCache = true,
-            });
-            Initialize();
-        });
+        _ = LoadAsync(pluginInterface, framework);
     }
 
-    private void Initialize()
-    {
+    private async Task LoadAsync(IDalamudPluginInterface pluginInterface, IFramework framework) {
+        try {
+            await framework.RunOnFrameworkThread(() => ECommonsMain.Init(pluginInterface, P, ECommons.Module.All));
+
+            // porting-note(api13): upstream initialises KamiToolKit here for its native-UI AddonButton; KamiToolKit
+            // is a net10-only NuGet (W-tool-KamiToolKit-NodeBase) and the features that need it keep their ImGui
+            // overlays on TC, so there is nothing to initialise.
+
+            await framework.RunOnFrameworkThread(Initialize);
+        }
+        catch (Exception ex) {
+            Svc.Log.Error(ex, "Pandora's Box failed to load");
+        }
+    }
+
+    private void Initialize() {
         PunishLibMain.Init(Svc.PluginInterface, "Pandora's Box", new AboutPlugin() { Sponsor = "https://ko-fi.com/taurenkey" });
 
+        UI.Fonts.Init();
         Ws.AddWindow(MainWindow);
         Config = Svc.PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
         Config.Initialize(Svc.PluginInterface);
 
-        _ = Svc.Commands.AddHandler(CommandName, new CommandInfo(OnCommand)
-        {
+        _ = Svc.Commands.AddHandler(CommandName, new CommandInfo(OnCommand) {
             HelpMessage = "Opens the Pandora menu.",
             ShowInHelp = true
         });
@@ -69,14 +72,12 @@ public class PandorasBox : IDalamudPlugin
         Events.Init();
         provider.LoadFeatures();
         FeatureProviders.Add(provider);
+        NewFeatures.Init(Features);
     }
 
-
-    public void Dispose()
-    {
+    public void Dispose() {
         Svc.Commands.RemoveHandler(CommandName);
-        foreach (var f in Features.Where(x => x is not null && x.Enabled))
-        {
+        foreach (var f in Features.Where(x => x is not null && x.Enabled)) {
             f.Disable();
             f.Dispose();
         }
@@ -86,21 +87,20 @@ public class PandorasBox : IDalamudPlugin
         Svc.PluginInterface.UiBuilder.Draw -= Ws.Draw;
         Svc.PluginInterface.UiBuilder.OpenConfigUi -= DrawConfigUI;
         Ws.RemoveAllWindows();
+        UI.AccentLogo.Dispose();
+        UI.Fonts.Dispose();
         ECommonsMain.Dispose();
         PunishLibMain.Dispose();
         FeatureProviders.Clear();
         PandoraIPC.Dispose();
         Events.Disable();
-        sheetManager?.Dispose();
     }
 
-    private void OnCommand(string command, string args)
-    {
+    private void OnCommand(string command, string args) {
         MainWindow.IsOpen = !MainWindow.IsOpen;
     }
 
-    public void DrawConfigUI()
-    {
+    public void DrawConfigUI() {
         MainWindow.IsOpen = !MainWindow.IsOpen;
     }
 }

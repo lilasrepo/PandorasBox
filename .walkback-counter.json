@@ -1,6 +1,7 @@
 {
   "counts": {
-    "PandorasBox/Features/UI/OpenAllCoffers.cs": 1
+    "PandorasBox/Features/UI/OpenAllCoffers.cs": 1,
+    "PandorasBox/UI/Overlays.cs": 1
   },
   "schema_version": 1
 }

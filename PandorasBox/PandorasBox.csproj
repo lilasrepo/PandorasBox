@@ -8,7 +8,7 @@
 
     <PropertyGroup>
         <Authors>Puni.sh</Authors>
-        <Version>1.6.4.300</Version>
+        <Version>1.7.0.600</Version>
         <LangVersion>preview</LangVersion>
         <TargetFramework>net9.0-windows</TargetFramework>
     </PropertyGroup>
@@ -24,7 +24,7 @@
         <OutputPath>$(DalamudDevPlugins)</OutputPath>
     </PropertyGroup>
   <PropertyGroup>
-    <DalamudLibPath>$(MSBuildThisFileDirectory)..\..\..\TC_ok\_dalamud_api13\</DalamudLibPath>
+    <DalamudLibPath>$(MSBuildThisFileDirectory)..\..\..\ref\_dalamud_api13\</DalamudLibPath>
     <!-- ship NuGet PackageReference dlls (NAudio.* etc.); Dalamud refs use <Private>false</Private> -->
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
@@ -37,10 +37,13 @@
       <Compile Remove="Features\UI\Desynth.cs" />
       <Compile Remove="Features\UI\FCChestQuickDeposit.cs" />
       <Compile Remove="Features\UI\DisableKnownGlam.cs" />
+      <!-- api13: upstream's native-UI AddonButton is built on KamiToolKit (net10-only NuGet, W-tool-KamiToolKit-NodeBase).
+           The features that use it (ExtractAll/ReduceAll/RepairAll/TradeAllCollectibles/EntrustChocoboDuplicates/
+           PandoraGathering) are kept at their pre-KamiToolKit ImGui-overlay revisions instead (.walkback-paths). -->
+      <Compile Remove="UI\AddonButton.cs" />
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="AllaganLib.GameSheets" Version="1.3.12" />
         <ProjectReference Include="..\ECommons\ECommons\ECommons.csproj" />
         <PackageReference Include="NAudio" Version="2.1.0" />
         <Reference Include="JetBrains.Annotations">
@@ -53,7 +56,6 @@
     <ItemGroup>
         <EmbeddedResource Include="Icon.png" CopyToOutputDirectory="Always" />
         <EmbeddedResource Include="pandora.png" CopyToOutputDirectory="Always" />
-        <EmbeddedResource Include="pandora_g.png" CopyToOutputDirectory="Always" />
         <EmbeddedResource Include="PandorasBox.json" CopyToOutputDirectory="Always" />
     </ItemGroup>
 
@@ -89,6 +91,10 @@
     </Reference>
     <Reference Include="Dalamud.Common">
       <HintPath>$(DalamudLibPath)Dalamud.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Dalamud.Bindings.ImPlot">
+      <HintPath>$(DalamudLibPath)Dalamud.Bindings.ImPlot.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Dalamud.Bindings.ImGui">

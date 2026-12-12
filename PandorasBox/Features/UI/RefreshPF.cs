@@ -5,54 +5,52 @@ using PandorasBox.FeaturesSetup;
 using System;
 using static ECommons.GenericHelpers;
 
-namespace PandorasBox.Features.UI
-{
-    internal class RefreshPF : Feature
-    {
-        public override string Name { get; } = "Automatically Refresh Party Finder";
-        public override string Description { get; } = "Refreshes the Party Finder at set intervals";
+namespace PandorasBox.Features.UI;
 
-        public class Config : FeatureConfig
-        {
-            [FeatureConfigOption("Refresh Interval (seconds)", IntMin = 2, IntMax = 60, EditorSize = 300)]
-            public int Refresh = 10;
-        }
+internal class RefreshPF : Feature<RefreshPF.Configs> {
+    public override string Name { get; } = "Automatically Refresh Party Finder";
+    public override string Description { get; } = "Refreshes the Party Finder at set intervals";
 
-        public Config Configs { get; private set; }
+    public class Configs : FeatureConfig {
+        [FeatureConfigOption("Refresh Interval (seconds)", IntMin = 2, IntMax = 60, EditorSize = 300)]
+        public int Refresh = 10;
+    }
 
-        public override bool UseAutoConfig => true;
+    public override bool UseAutoConfig => true;
 
-        public override FeatureType FeatureType => FeatureType.UI;
+    public override FeatureType FeatureType => FeatureType.UI;
 
-        private long ThrottleTime = Environment.TickCount64;
+    private long ThrottleTime = Environment.TickCount64;
 
-        public override void Enable()
-        {
-            Configs = LoadConfig<Config>() ?? new Config();
-            Svc.Framework.Update += RunFeature;
-            base.Enable();
-        }
+    public override void Enable() {
+        Svc.Framework.Update += RunFeature;
+        base.Enable();
+    }
 
-        private unsafe void RunFeature(IFramework framework)
-        {
-            if (TryGetAddonByName<AtkUnitBase>("LookingForGroup", out var addon) && addon is not null && addon->IsVisible)
-            {
-                var refreshBtn = addon->UldManager.SearchNodeById(47)->GetAsAtkComponentButton();
+    private unsafe void RunFeature(IFramework framework) {
+        if (TryGetAddonByName<AtkUnitBase>("LookingForGroup", out var addon) && addon is not null && addon->IsVisible) {
+            var refreshBtn = addon->UldManager.SearchNodeById(47)->GetAsAtkComponentButton();
 
-                if (Environment.TickCount64 >= ThrottleTime) 
-                {
-                    ThrottleTime = Environment.TickCount64 + (Configs.Refresh * 1000);
-                    Callback.Fire(addon, true, 17);
+            if (Environment.TickCount64 >= ThrottleTime) {
+                ThrottleTime = Environment.TickCount64 + Config.Refresh * 1000;
+                Callback.Fire(addon, true, 17);
 
-                }
             }
         }
+    }
 
-        public override void Disable()
-        {
-            SaveConfig(Configs);
-            Svc.Framework.Update -= RunFeature;
-            base.Disable();
-        }
+    public override unsafe void DrawDebug() {
+        var addon = DebugTools.Addon("LookingForGroup");
+        DebugTools.Value("Next refresh in", $"{Math.Max(0, ThrottleTime - Environment.TickCount64) / 1000f:0.0}s");
+        if (DebugTools.Button("Refresh now", addon != null && addon->IsVisible))
+            Callback.Fire(addon, true, 17);
+        DebugTools.SameLine();
+        if (DebugTools.Button("Refresh on the next frame", tooltip: "Restarts the timer at zero."))
+            ThrottleTime = Environment.TickCount64;
+    }
+
+    public override void Disable() {
+        Svc.Framework.Update -= RunFeature;
+        base.Disable();
     }
 }

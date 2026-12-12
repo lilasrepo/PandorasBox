@@ -4,54 +4,52 @@ using FFXIVClientStructs.FFXIV.Client.Game.MJI;
 using PandorasBox.FeaturesSetup;
 using System.Linq;
 
-namespace PandorasBox.Features
-{
-    public unsafe class SanctuarySprint : Feature
-    {
-        public override string Name => "Auto-Sprint on Island Sanctuary";
+namespace PandorasBox.Features;
 
-        public override string Description => "Automatically uses Isle Sprint.";
+public unsafe class SanctuarySprint : Feature<SanctuarySprint.Configs> {
+    public override string Name => "Auto-Sprint on Island Sanctuary";
 
-        public override FeatureType FeatureType => FeatureType.Actions;
+    public override string Description => "Automatically uses Isle Sprint.";
 
-        public Configs Config { get; private set; } = null!;
-        public override bool UseAutoConfig => true;
+    public override FeatureType FeatureType => FeatureType.Actions;
 
-        public class Configs : FeatureConfig
-        {
-            [FeatureConfigOption("Use whilst walk status is toggled", "", 1)]
-            public bool RPWalk = false;
-        }
+    public override bool UseAutoConfig => true;
 
-        public override void Enable()
-        {
-            Config = LoadConfig<Configs>() ?? new Configs();
-            Svc.Framework.Update += RunFeature;
-            base.Enable();
-        }
+    public class Configs : FeatureConfig {
+        [FeatureConfigOption("Use whilst walk status is toggled", "", 1)]
+        public bool RPWalk = false;
+    }
 
-        public override void Disable()
-        {
-            Svc.Framework.Update -= RunFeature;
-            SaveConfig(Config);
-            base.Disable();
-        }
+    public override void Enable() {
+        Svc.Framework.Update += RunFeature;
+        base.Enable();
+    }
 
-        private void RunFeature(IFramework framework)
-        {
-            if (!MJIManager.Instance()->IsPlayerInSanctuary)
-                return;
+    public override void DrawDebug() {
+        DebugTools.Check("On Island Sanctuary", InIslandSanctuary(), $"territory {Svc.ClientState.TerritoryType}");
+        DebugTools.Check("Walking allowed", !IsRpWalking() || Config.RPWalk, IsRpWalking() ? "walking" : "running");
+        DebugTools.Check("Moving", IsMoving());
+        DebugTools.Status(50);
+        DebugTools.Action(ActionType.Action, 31314);
+    }
 
-            if (IsRpWalking() && !Config.RPWalk)
-                return;
+    public override void Disable() {
+        Svc.Framework.Update -= RunFeature;
+        base.Disable();
+    }
 
-            var am = ActionManager.Instance();
-            var isSprintReady = am->GetActionStatus(ActionType.Action, 31314) == 0;
-            var hasBuff = Svc.ClientState.LocalPlayer!.StatusList.Any(x => x.StatusId == 50 && x.RemainingTime >= 1f);
+    private void RunFeature(IFramework framework) {
+        if (!InIslandSanctuary())
+            return;
 
-            if (isSprintReady && !hasBuff && IsMoving())
-                am->UseAction(ActionType.Action, 31314);
+        if (IsRpWalking() && !Config.RPWalk)
+            return;
 
-        }
+        var isSprintReady = GetActionStatus(ActionType.Action, 31314) == 0;
+        var hasBuff = LocalPlayer!.StatusList.Any(x => x.StatusId == 50 && x.RemainingTime >= 1f);
+
+        if (isSprintReady && !hasBuff && IsMoving())
+            UseAction(ActionType.Action, 31314);
+
     }
 }

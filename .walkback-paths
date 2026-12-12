@@ -1,0 +1,17 @@
+# Pinned 2026-12-12 (refresh f02c5728 -> 472546df).
+#
+# PandorasBox.csproj: TC-managed build surface -- Compile-Removes (game-7.5 features + the KamiToolKit
+# AddonButton), the walk-back ECommons ProjectReference, CopyLocalLockFileAssemblies (NAudio), the
+# Dalamud.Bindings.ImPlot reference and the TC <Version>. Upstream consumes ECommons + KamiToolKit as
+# net10-only NuGets, so csproj take-theirs would drop all of it on every refresh.
+PandorasBox/PandorasBox.csproj
+#
+# Upstream 0e4e7b4 "Bug fixes and change overlays" moved these features' window buttons from ImGui
+# overlays to KamiToolKit native nodes (W-tool-KamiToolKit-NodeBase, net10-only). TC keeps them at the
+# last ImGui-overlay revision (driven by UI/Overlays.cs + BaseFeature.Draw/DrawConditions).
+PandorasBox/Features/UI/ExtractAll.cs
+PandorasBox/Features/UI/ReduceAll.cs
+PandorasBox/Features/UI/RepairAll.cs
+PandorasBox/Features/UI/TradeAllCollectibles.cs
+PandorasBox/Features/UI/EntrustChocoboDuplicates.cs
+PandorasBox/Features/Other/PandoraGathering.cs

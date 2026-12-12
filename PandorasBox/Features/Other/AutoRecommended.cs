@@ -3,55 +3,54 @@ using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
 
-namespace PandorasBox.Features.Other
-{
-    public unsafe class AutoRecommended : Feature
-    {
-        public override string Name => "Auto-Equip Recommended Gear";
+namespace PandorasBox.Features.Other;
 
-        public override string Description => "Automatically equip recommended gear upon job changing.";
+public unsafe class AutoRecommended : Feature<AutoRecommended.Configs> {
+    public override string Name => "Auto-Equip Recommended Gear";
 
-        public class Configs : FeatureConfig
-        {
-            [FeatureConfigOption("Update Gearset")]
-            public bool UpdateGearset = false;
+    public override string Description => "Automatically equip recommended gear upon job changing.";
+
+    public class Configs : FeatureConfig {
+        [FeatureConfigOption("Update Gearset")]
+        public bool UpdateGearset = false;
+    }
+
+    public override FeatureType FeatureType => FeatureType.Other;
+
+    public override bool UseAutoConfig => true;
+
+    public override void Enable() {
+        Events.OnJobChanged += AutoEquip;
+        base.Enable();
+    }
+
+    private void AutoEquip(uint? jobId) {
+        if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat]) return;
+        if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.BetweenAreas]) return;
+        var mod = RecommendEquipModule.Instance();
+        //TaskManager.Abort();
+        TaskManager!.EnqueueDelay(500);
+        TaskManager.EnqueueWithTimeout(() => mod->SetupForClassJob((byte)LocalPlayer!.ClassJob.RowId), 500);
+        TaskManager.EnqueueWithTimeout(() => mod->EquipRecommendedGear(), 500);
+
+        if (Config.UpdateGearset) {
+            var id = RaptureGearsetModule.Instance()->CurrentGearsetIndex;
+            TaskManager.EnqueueDelay(1000);
+            TaskManager.Enqueue(() => RaptureGearsetModule.Instance()->UpdateGearset(id));
         }
+    }
 
-        public Configs? Config { get; private set; }
-        public override FeatureType FeatureType => FeatureType.Other;
+    public override void DrawDebug() {
+        DebugTools.Value("Job", LocalPlayer?.ClassJob.RowId);
+        DebugTools.Value("Current gearset", RaptureGearsetModule.Instance()->CurrentGearsetIndex + 1);
+        DebugTools.Condition(Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat, false);
+        DebugTools.Condition(Dalamud.Game.ClientState.Conditions.ConditionFlag.BetweenAreas, false);
+        if (DebugTools.Button("Equip recommended gear now", LocalPlayer != null, Config.UpdateGearset ? "Also updates the current gearset." : null))
+            AutoEquip(LocalPlayer?.ClassJob.RowId);
+    }
 
-        public override bool UseAutoConfig => true;
-
-        public override void Enable()
-        {
-            Config = LoadConfig<Configs>() ?? new Configs();
-            Events.OnJobChanged += AutoEquip;
-            base.Enable();
-        }
-
-        private void AutoEquip(uint? jobId)
-        {
-            if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat]) return;
-            if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.BetweenAreas]) return;
-            var mod = RecommendEquipModule.Instance();
-            //TaskManager.Abort();
-            TaskManager!.EnqueueDelay(500);
-            TaskManager.EnqueueWithTimeout(() => mod->SetupForClassJob((byte)Svc.ClientState.LocalPlayer!.ClassJob.RowId), 500);
-            TaskManager.EnqueueWithTimeout(() => mod->EquipRecommendedGear(), 500);
-
-            if (Config!.UpdateGearset)
-            {
-                var id = RaptureGearsetModule.Instance()->CurrentGearsetIndex;
-                TaskManager.EnqueueDelay(1000);
-                TaskManager.Enqueue(() => RaptureGearsetModule.Instance()->UpdateGearset(id));
-            }
-        }
-
-        public override void Disable()
-        {
-            SaveConfig(Config);
-            Events.OnJobChanged -= AutoEquip;
-            base.Disable();
-        }
+    public override void Disable() {
+        Events.OnJobChanged -= AutoEquip;
+        base.Disable();
     }
 }
