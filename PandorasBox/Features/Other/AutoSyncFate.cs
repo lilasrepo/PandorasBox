@@ -10,7 +10,7 @@ namespace PandorasBox.Features.Other;
 public unsafe class AutoSyncFate : Feature<AutoSyncFate.Configs> {
     public override string Name => "Auto-Sync FATEs";
 
-    public override string Description => "Syncs when entering a FATE if you're overlevelled.";
+    public override string Description => TcLoc.T("Syncs when entering a FATE if you're overlevelled.");
 
     public override FeatureType FeatureType => FeatureType.Other;
 

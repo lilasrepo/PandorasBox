@@ -79,18 +79,18 @@ internal class TurboController : Feature<TurboController.Configs> {
     }
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
-        if (ImGui.InputInt("Interval (ms)", ref Config.Throttle, 10, 50))
+        if (ImGui.InputInt(TcLoc.L("Interval (ms)"), ref Config.Throttle, 10, 50))
             hasChanged = true;
 
-        if (ImGui.Checkbox("In Combat Only", ref Config.CombatOnly))
+        if (ImGui.Checkbox(TcLoc.L("In Combat Only"), ref Config.CombatOnly))
             hasChanged = true;
 
-        if (ImGui.Checkbox("Only While Cross Hotbar Is Active", ref Config.CrossHotbarOnly))
+        if (ImGui.Checkbox(TcLoc.L("Only While Cross Hotbar Is Active"), ref Config.CrossHotbarOnly))
             hasChanged = true;
-        ImGuiComponents.HelpMarker("Only applies while a cross hotbar set is selected. L2 / LT and R2 / RT are never affected with this on.");
+        ImGuiComponents.HelpMarker(TcLoc.T("Only applies while a cross hotbar set is selected. L2 / LT and R2 / RT are never affected with this on."));
 
         ImGui.Spacing();
-        ImGui.Text("Excluded Buttons");
+        ImGui.Text(TcLoc.T("Excluded Buttons"));
         ImGui.Columns(4);
         foreach (var btn in GamePad.ControllerButtons) {
             if (btn.Key == GamepadButtons.None) continue;

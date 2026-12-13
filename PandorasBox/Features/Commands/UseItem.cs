@@ -12,7 +12,7 @@ namespace PandorasBox.Features.Commands;
 internal class UseItem : CommandFeature {
     public override string Command { get; set; } = "/puseitem";
     public override string Name => "Use Item";
-    public override string Description => $@"Uses an Item from your inventory.";
+    public override string Description => TcLoc.T($@"Uses an Item from your inventory.");
 
     public override List<string> Parameters => ["itemName"];
 

@@ -14,7 +14,7 @@ namespace PandorasBox.Features.Targets;
 public unsafe class ActionTargeting : Feature<ActionTargeting.Configs> {
     public override string Name => "Action Combat Targeting";
 
-    public override string Description => "Automatically targets and switches your target to the nearest within your line of sight.";
+    public override string Description => TcLoc.T("Automatically targets and switches your target to the nearest within your line of sight.");
 
     public override FeatureType FeatureType => FeatureType.Targeting;
 
@@ -126,19 +126,19 @@ public unsafe class ActionTargeting : Feature<ActionTargeting.Configs> {
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
         ImGui.PushItemWidth(300);
-        if (ImGui.SliderFloat("Max Distance (yalms)", ref Config.MaxDistance, 0.1f, 30f, "%.1f")) hasChanged = true;
+        if (ImGui.SliderFloat(TcLoc.L("Max Distance (yalms)"), ref Config.MaxDistance, 0.1f, 30f, "%.1f")) hasChanged = true;
 
-        if (ImGui.RadioButton("Don't Unset Target", !Config.UnsetTargetRange && !Config.UnsetTargetCombat)) {
+        if (ImGui.RadioButton(TcLoc.L("Don't Unset Target"), !Config.UnsetTargetRange && !Config.UnsetTargetCombat)) {
             Config.UnsetTargetRange = false;
             Config.UnsetTargetCombat = false;
             hasChanged = true;
         }
-        if (ImGui.RadioButton("Unset Target if not in cone range (all times, use with caution)", Config.UnsetTargetRange)) {
+        if (ImGui.RadioButton(TcLoc.L("Unset Target if not in cone range (all times, use with caution)"), Config.UnsetTargetRange)) {
             Config.UnsetTargetRange = true;
             Config.UnsetTargetCombat = false;
             hasChanged = true;
         }
-        if (ImGui.RadioButton("Unset Target if not in cone range (only in combat)", Config.UnsetTargetCombat)) {
+        if (ImGui.RadioButton(TcLoc.L("Unset Target if not in cone range (only in combat)"), Config.UnsetTargetCombat)) {
             Config.UnsetTargetRange = false;
             Config.UnsetTargetCombat = true;
             hasChanged = true;

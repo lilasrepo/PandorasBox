@@ -15,7 +15,7 @@ namespace PandorasBox.Features.ChatFeature;
 internal class AutoTPCoords : Feature<AutoTPCoords.Configs> {
     public override string Name => "Auto-Teleport to Map Coords";
 
-    public override string Description => "Automatically teleports to the nearest aetheryte to a map link posted in chat. Requires \"Teleporter\" plugin installed.";
+    public override string Description => TcLoc.T("Automatically teleports to the nearest aetheryte to a map link posted in chat. Requires \"Teleporter\" plugin installed.");
 
     public override FeatureType FeatureType => FeatureType.ChatFeature;
 
@@ -229,10 +229,10 @@ internal class AutoTPCoords : Feature<AutoTPCoords.Configs> {
     }
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
-        if (ImGui.Checkbox("Include Sonar links", ref Config.IncludeSonar)) hasChanged = true;
-        if (ImGui.Checkbox("Ignore <pos> flags", ref Config.IgnorePOS)) hasChanged = true;
+        if (ImGui.Checkbox(TcLoc.L("Include Sonar links"), ref Config.IncludeSonar)) hasChanged = true;
+        if (ImGui.Checkbox(TcLoc.L("Ignore <pos> flags"), ref Config.IgnorePOS)) hasChanged = true;
 
-        if (ImGui.CollapsingHeader("Channel Filters (Whitelist)")) {
+        if (ImGui.CollapsingHeader(TcLoc.L("Channel Filters (Whitelist)"))) {
             ImGui.Indent();
             foreach (XivChatType chatType in Enum.GetValues(typeof(XivChatType))) {
                 if (HiddenChatType.IndexOf(chatType) != -1) continue;

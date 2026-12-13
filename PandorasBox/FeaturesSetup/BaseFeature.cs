@@ -159,7 +159,7 @@ public abstract class BaseFeature {
 
                 if (attr.Editor != null) {
                     var v = f.GetValue(configObj);
-                    var arr = new[] { $"{attr.Name}##{f.Name}_{GetType().Name}_{configOptionIndex++}", v };
+                    var arr = new[] { $"{TcLoc.T(attr.Name)}##{f.Name}_{GetType().Name}_{configOptionIndex++}", v };
                     var o = (bool)attr.Editor.Invoke(null, arr)!;
                     if (o) {
                         configChanged = true;
@@ -168,7 +168,7 @@ public abstract class BaseFeature {
                 }
                 else if (f.FieldType == typeof(bool)) {
                     var v = (bool)f.GetValue(configObj)!;
-                    if (ImGui.Checkbox($"{attr.Name}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v)) {
+                    if (ImGui.Checkbox($"{TcLoc.T(attr.Name)}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v)) {
                         configChanged = true;
                         f.SetValue(configObj, v);
                     }
@@ -177,8 +177,8 @@ public abstract class BaseFeature {
                     var v = (int)f.GetValue(configObj)!;
                     ImGui.SetNextItemWidth(attr.EditorSize == -1 ? -1 : attr.EditorSize * ImGui.GetIO().FontGlobalScale);
                     var e = attr.IntType switch {
-                        FeatureConfigOptionAttribute.NumberEditType.Slider => ImGui.SliderInt($"{attr.Name}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v, attr.IntMin, attr.IntMax),
-                        FeatureConfigOptionAttribute.NumberEditType.Drag => ImGui.DragInt($"{attr.Name}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v, 1f, attr.IntMin, attr.IntMax),
+                        FeatureConfigOptionAttribute.NumberEditType.Slider => ImGui.SliderInt($"{TcLoc.T(attr.Name)}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v, attr.IntMin, attr.IntMax),
+                        FeatureConfigOptionAttribute.NumberEditType.Drag => ImGui.DragInt($"{TcLoc.T(attr.Name)}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v, 1f, attr.IntMin, attr.IntMax),
                         _ => false
                     };
 
@@ -207,8 +207,8 @@ public abstract class BaseFeature {
                     var v = (float)f.GetValue(configObj)!;
                     ImGui.SetNextItemWidth(attr.EditorSize == -1 ? -1 : attr.EditorSize * ImGui.GetIO().FontGlobalScale);
                     var e = attr.IntType switch {
-                        FeatureConfigOptionAttribute.NumberEditType.Slider => ImGui.SliderFloat($"{attr.Name}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v, attr.FloatMin, attr.FloatMax, attr.Format),
-                        FeatureConfigOptionAttribute.NumberEditType.Drag => ImGui.DragFloat($"{attr.Name}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v, 1f, attr.FloatMin, attr.FloatMax, attr.Format),
+                        FeatureConfigOptionAttribute.NumberEditType.Slider => ImGui.SliderFloat($"{TcLoc.T(attr.Name)}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v, attr.FloatMin, attr.FloatMax, attr.Format),
+                        FeatureConfigOptionAttribute.NumberEditType.Drag => ImGui.DragFloat($"{TcLoc.T(attr.Name)}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v, 1f, attr.FloatMin, attr.FloatMax, attr.Format),
                         _ => false
                     };
 
@@ -234,12 +234,12 @@ public abstract class BaseFeature {
                     }
                 }
                 else {
-                    ImGui.Text($"Invalid Auto Field Type: {f.Name}");
+                    ImGui.Text(TcLoc.T($"Invalid Auto Field Type: {f.Name}"));
                 }
 
                 if (attr.Disabled) {
                     ImGui.EndDisabled();
-                    ImGuiComponents.HelpMarker("Currently Disabled");
+                    ImGuiComponents.HelpMarker(TcLoc.T("Currently Disabled"));
                 }
             }
 
@@ -248,14 +248,14 @@ public abstract class BaseFeature {
             }
         }
         catch (Exception ex) {
-            ImGui.Text($"Error with AutoConfig: {ex.Message}");
+            ImGui.Text(TcLoc.T($"Error with AutoConfig: {ex.Message}"));
             ImGui.TextWrapped($"{ex.StackTrace}");
         }
     }
 
     public virtual bool UseAutoConfig => false;
 
-    public string LocalizedName => Name;
+    public string LocalizedName => TcLoc.T(Name);
 
     /// <summary>Whether the feature has settings to show when enabled.</summary>
     public bool HasConfigUI => UseAutoConfig || DrawConfigTree != null;

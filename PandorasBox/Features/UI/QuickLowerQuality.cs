@@ -15,7 +15,7 @@ namespace PandorasBox.Features.UI;
 public unsafe class QuickLowerQuality : Feature {
     public override string Name => "Quick Lower Quality";
 
-    public override string Description => "Automatically confirms the lower quality popup menu.";
+    public override string Description => TcLoc.T("Automatically confirms the lower quality popup menu.");
 
     public override FeatureType FeatureType => FeatureType.UI;
 

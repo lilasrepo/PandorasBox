@@ -13,7 +13,7 @@ namespace PandorasBox.Features.Actions;
 
 public unsafe class AutoTankStance : Feature<AutoTankStance.Configs> {
     public override string Name => "Auto-Tank Stance";
-    public override string Description => "Activates your tank stance automatically upon job switching or entering a dungeon.";
+    public override string Description => TcLoc.T("Activates your tank stance automatically upon job switching or entering a dungeon.");
     public override FeatureType FeatureType => FeatureType.Actions;
 
     public List<uint> Stances { get; set; } = [79, 91, 743, 1833];

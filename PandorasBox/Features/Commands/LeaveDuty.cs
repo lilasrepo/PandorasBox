@@ -11,7 +11,7 @@ internal class LeaveDuty : CommandFeature {
     public override string Name => "Leave Duty";
     public override string Command { get; set; } = "/pdfleave";
 
-    public override string Description => "Quickly leaves a duty.";
+    public override string Description => TcLoc.T("Quickly leaves a duty.");
     public override unsafe void DrawDebug() {
         DebugTools.Check("In a duty", CurrentDutyId != 0, $"duty {CurrentDutyId}");
         DebugTools.Condition(Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat, false);

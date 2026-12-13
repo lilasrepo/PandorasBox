@@ -10,7 +10,7 @@ namespace PandorasBox.Features.Actions;
 public unsafe class AutoCordial : Feature<AutoCordial.Configs> {
     public override string Name => "Auto-Cordial";
 
-    public override string Description => "Automatically use a cordial when below a given threshold.";
+    public override string Description => TcLoc.T("Automatically use a cordial when below a given threshold.");
 
     public override FeatureType FeatureType => FeatureType.Actions;
 

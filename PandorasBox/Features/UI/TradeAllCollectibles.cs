@@ -15,7 +15,7 @@ namespace PandorasBox.Features.UI
     {
         public override string Name => "Trade All Collectables";
 
-        public override string Description => "Replaces the Trade button on the collectables interface with a Trade All button for the selected collectable.";
+        public override string Description => TcLoc.T("Replaces the Trade button on the collectables interface with a Trade All button for the selected collectable.");
 
         public override FeatureType FeatureType => FeatureType.UI;
 
@@ -67,7 +67,7 @@ namespace PandorasBox.Features.UI
 
                 if (!Trading)
                 {
-                    if (ImGui.Button($"Trade All###StartTrade", size))
+                    if (ImGui.Button(TcLoc.L($"Trade All###StartTrade"), size))
                     {
                         Trading = true;
                         TryTradeAll();
@@ -75,7 +75,7 @@ namespace PandorasBox.Features.UI
                 }
                 else
                 {
-                    if (ImGui.Button($"Trading. Click to abort.###AbortTrade", size))
+                    if (ImGui.Button(TcLoc.L($"Trading. Click to abort.###AbortTrade"), size))
                     {
                         Trading = false;
                         TaskManager.Abort();

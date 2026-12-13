@@ -10,7 +10,7 @@ namespace PandorasBox.Features.Actions;
 public unsafe class AutoDismountFate : Feature<AutoDismountFate.Configs> {
     public override string Name => "Auto-Dismount when Joining a FATE";
 
-    public override string Description => "Dismounts as soon as you enter a FATE's area.";
+    public override string Description => TcLoc.T("Dismounts as soon as you enter a FATE's area.");
 
     public override FeatureType FeatureType => FeatureType.Actions;
 

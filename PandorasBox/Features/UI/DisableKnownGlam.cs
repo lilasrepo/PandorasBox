@@ -16,7 +16,7 @@ namespace PandorasBox.Features.UI {
     internal class DisableKnownGlam : Feature {
         public override string Name => "Disable Known Glamours in Glamour Creation";
 
-        public override string Description => "Disables items from being transferred to the glamour dresser if it already exists in it";
+        public override string Description => TcLoc.T("Disables items from being transferred to the glamour dresser if it already exists in it");
 
         public override FeatureType FeatureType => FeatureType.UI;
 

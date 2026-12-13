@@ -14,7 +14,7 @@ namespace PandorasBox.Features.UI;
 public class OpenAllCoffers : Feature {
     public override string Name => $@"Add ""Open All"" to Coffers";
 
-    public override string Description => $@"Adds an ""Open All"" option to the right click menu of various items that stack and can be opened from the inventory.";
+    public override string Description => TcLoc.T($@"Adds an ""Open All"" option to the right click menu of various items that stack and can be opened from the inventory.");
 
     public override FeatureType FeatureType => FeatureType.UI;
 

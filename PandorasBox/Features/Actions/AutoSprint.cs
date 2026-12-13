@@ -14,7 +14,7 @@ namespace PandorasBox.Features.Actions;
 public unsafe class AutoSprint : Feature<AutoSprint.Configs> {
     public override string Name => "Auto-Sprint in Sanctuaries";
 
-    public override string Description => "Automatically uses sprint when in an area you are gaining rested experience, such as cities.";
+    public override string Description => TcLoc.T("Automatically uses sprint when in an area you are gaining rested experience, such as cities.");
 
     public override FeatureType FeatureType => FeatureType.Actions;
 
@@ -117,11 +117,11 @@ public unsafe class AutoSprint : Feature<AutoSprint.Configs> {
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
         ImGui.PushItemWidth(300);
-        if (ImGui.SliderFloat("Set Delay (seconds)", ref Config.ThrottleF, 0.1f, 10f, "%.1f")) hasChanged = true;
-        if (ImGui.Checkbox("Use whilst walk status is toggled", ref Config.RPWalk)) hasChanged = true;
-        if (ImGui.Checkbox("Exclude Housing Zones", ref Config.ExcludeHousing)) hasChanged = true;
-        if (ImGui.Checkbox("Don't use while Peloton is active", ref Config.SkipWithPelotonActive)) hasChanged = true;
-        if (ImGui.Checkbox("Don't use on jobs that have Peloton", ref Config.SkipWithPelotonAvailable)) hasChanged = true;
-        if (ImGui.Checkbox("Don't use while Jog is active", ref Config.SkipWithJogActive)) hasChanged = true;
+        if (ImGui.SliderFloat(TcLoc.L("Set Delay (seconds)"), ref Config.ThrottleF, 0.1f, 10f, "%.1f")) hasChanged = true;
+        if (ImGui.Checkbox(TcLoc.L("Use whilst walk status is toggled"), ref Config.RPWalk)) hasChanged = true;
+        if (ImGui.Checkbox(TcLoc.L("Exclude Housing Zones"), ref Config.ExcludeHousing)) hasChanged = true;
+        if (ImGui.Checkbox(TcLoc.L("Don't use while Peloton is active"), ref Config.SkipWithPelotonActive)) hasChanged = true;
+        if (ImGui.Checkbox(TcLoc.L("Don't use on jobs that have Peloton"), ref Config.SkipWithPelotonAvailable)) hasChanged = true;
+        if (ImGui.Checkbox(TcLoc.L("Don't use while Jog is active"), ref Config.SkipWithJogActive)) hasChanged = true;
     };
 }

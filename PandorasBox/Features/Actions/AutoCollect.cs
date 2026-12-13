@@ -9,7 +9,7 @@ namespace PandorasBox.Features.Actions;
 public unsafe class AutoCollect : Feature<AutoCollect.Configs> {
     public override string Name => "Auto-Collect";
 
-    public override string Description => "When switching to FSH, ensures Collector's Glove will always be on.";
+    public override string Description => TcLoc.T("When switching to FSH, ensures Collector's Glove will always be on.");
 
     public override FeatureType FeatureType => FeatureType.Actions;
 

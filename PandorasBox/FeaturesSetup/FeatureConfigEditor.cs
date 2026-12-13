@@ -44,7 +44,7 @@ public static class FeatureConfigEditor {
                 return true;
             }
             ImGui.SameLine();
-            ImGui.TextUnformatted($"Zone Whitelist ({territories.Count} territories selected)");
+            ImGui.TextUnformatted(TcLoc.T($"Zone Whitelist ({territories.Count} territories selected)"));
         }
         return false;
     }

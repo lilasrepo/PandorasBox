@@ -14,7 +14,7 @@ namespace PandorasBox.Features.UI;
 public unsafe class GCVendorDefault : Feature<GCVendorDefault.Configs> {
     public override string Name => "Default Grand Company Shop Menu";
 
-    public override string Description => "Sets the default tab in the grand company menu when you open it.";
+    public override string Description => TcLoc.T("Sets the default tab in the grand company menu when you open it.");
 
     public override FeatureType FeatureType => FeatureType.UI;
 
@@ -83,7 +83,7 @@ public unsafe class GCVendorDefault : Feature<GCVendorDefault.Configs> {
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
         var prevRank = Tabs[Config.DefaultRank];
-        if (ImGui.BeginCombo("Select Rank", prevRank)) {
+        if (ImGui.BeginCombo(TcLoc.L("Select Rank"), prevRank)) {
             for (var i = 0; i < Tabs.Count; i++) {
                 if (ImGui.Selectable(Tabs[i], Config.DefaultRank == i)) {
                     Config.DefaultRank = i;
@@ -95,7 +95,7 @@ public unsafe class GCVendorDefault : Feature<GCVendorDefault.Configs> {
         }
 
         var prevTab = Categories[Config.DefaultTab];
-        if (ImGui.BeginCombo("Select Category", prevTab)) {
+        if (ImGui.BeginCombo(TcLoc.L("Select Category"), prevTab)) {
             for (var i = 0; i < Categories.Count; i++) {
                 if (ImGui.Selectable(Categories[i], Config.DefaultTab == i)) {
                     Config.DefaultTab = i;

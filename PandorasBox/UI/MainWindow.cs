@@ -192,13 +192,13 @@ internal class MainWindow : Window {
 
         ImGui.SameLine(0, modeGap);
         if (IconToggle("###themeMode", Config.LightMode ? FontAwesomeIcon.Moon : FontAwesomeIcon.Sun, size,
-                Config.LightMode ? "Switch to the dark theme" : "Switch to the light theme")) {
+                Config.LightMode ? TcLoc.T("Switch to the dark theme") : TcLoc.T("Switch to the light theme"))) {
             Config.LightMode = !Config.LightMode;
             Config.Save();
         }
 
         ImGui.SameLine(0, modeGap);
-        if (IconToggle("###uiSpacing", FontAwesomeIcon.TextHeight, size, $"UI spacing: {Config.UiSpacing}"))
+        if (IconToggle("###uiSpacing", FontAwesomeIcon.TextHeight, size, TcLoc.T($"UI spacing: {Config.UiSpacing}")))
             ImGui.OpenPopup("###uiSpacingPopup");
         DrawSpacingPopup();
 
@@ -233,9 +233,9 @@ internal class MainWindow : Window {
         ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 1f);
         ImGui.PushStyleColor(ImGuiCol.Border, Theme.Border);
         if (ImGui.BeginPopup("###uiSpacingPopup")) {
-            Widgets.GroupLabel("UI spacing");
+            Widgets.GroupLabel(TcLoc.T("UI spacing"));
             foreach (var spacing in Enum.GetValues<UiSpacing>()) {
-                if (Widgets.Chip($"###spacing{spacing}", $"{spacing}", Config.UiSpacing == spacing)) {
+                if (Widgets.Chip($"###spacing{spacing}", TcLoc.T(spacing.ToString()), Config.UiSpacing == spacing)) {
                     Config.UiSpacing = spacing;
                     Config.Save();
                 }
@@ -243,7 +243,7 @@ internal class MainWindow : Window {
             }
             ImGui.NewLine();
             ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextMuted);
-            ImGui.TextUnformatted("How tightly the window is laid out. Compact and Dense\nshrink gaps, padding and rows to fit more on screen.");
+            ImGui.TextUnformatted(TcLoc.T("How tightly the window is laid out. Compact and Dense\nshrink gaps, padding and rows to fit more on screen."));
             ImGui.PopStyleColor();
             ImGui.EndPopup();
         }
@@ -338,7 +338,7 @@ internal class MainWindow : Window {
         if (showNewChip) chipWidth += ImGui.CalcTextSize(NewChipLabel).X + Theme.Px(Theme.Space.Md) * 2f + gap;
         var width = MathF.Max(Theme.Px(80f), ImGui.GetContentRegionAvail().X - chipWidth - gap - ImGui.GetStyle().ScrollbarSize);
 
-        if (Widgets.SearchBox("###FeatureSearch", "Search features... (Ctrl+F)", ref searchString, width, 500)) {
+        if (Widgets.SearchBox("###FeatureSearch", TcLoc.T("Search features... (Ctrl+F)"), ref searchString, width, 500)) {
             if (searchString.Equals("ERP", StringComparison.CurrentCultureIgnoreCase) && !hornybonk) {
                 hornybonk = true;
                 Util.OpenLink("https://www.youtube.com/watch?v=oO-gc3Lh-oI");
@@ -349,12 +349,12 @@ internal class MainWindow : Window {
         }
         if (showEnabledChip) {
             ImGui.SameLine(0, gap);
-            if (Widgets.Chip("###EnabledOnly", "Enabled only", enabledOnly))
+            if (Widgets.Chip("###EnabledOnly", TcLoc.T("Enabled only"), enabledOnly))
                 enabledOnly = !enabledOnly;
         }
         if (showNewChip) {
             ImGui.SameLine(0, gap);
-            if (Widgets.Chip("###NewOnly", NewChipLabel, newOnly))
+            if (Widgets.Chip("###NewOnly", TcLoc.T(NewChipLabel), newOnly))
                 newOnly = !newOnly;
         }
 
@@ -391,7 +391,7 @@ internal class MainWindow : Window {
                     using (var navChild = ImRaii.Child("###PandoraNav", new Vector2(0, -footerHeight), false)) {
                         var navWidth = ImGui.GetContentRegionAvail().X;
                         foreach (var window in NavEntries()) {
-                            if (Widgets.NavItem($"###nav{window}", IconFor(window), $"{window}", OpenWindow == window, navWidth))
+                            if (Widgets.NavItem($"###nav{window}", IconFor(window), TcLoc.T(window.ToString()), OpenWindow == window, navWidth))
                                 OpenWindow = window;
                         }
                         Widgets.DrawNavIndicator();
@@ -445,7 +445,7 @@ internal class MainWindow : Window {
                                 DrawCommands([.. P.Features.Where(x => x.FeatureType == FeatureType.Commands)]);
                                 break;
                             case OpenWindow.About:
-                                Widgets.PageHeader(IconFor(OpenWindow.About), "About");
+                                Widgets.PageHeader(IconFor(OpenWindow.About), TcLoc.T("About"));
                                 // The About content is drawn by a library component, so it can't be
                                 // restyled directly; a card gives it the same surface as the rest.
                                 // No side padding: PunishLib centres its lines from the window's left
@@ -479,7 +479,7 @@ internal class MainWindow : Window {
 
     private void DrawCommands(BaseFeature[] features) {
         if (features == null || features.Length == 0) return;
-        Widgets.PageHeader(IconFor(OpenWindow.Commands), "Commands");
+        Widgets.PageHeader(IconFor(OpenWindow.Commands), TcLoc.T("Commands"));
 
         var query = searchString;
         var shown = 0;
@@ -494,13 +494,13 @@ internal class MainWindow : Window {
 
             using var card = Widgets.Card($"cmd{feature.Key}");
             ImGui.AlignTextToFramePadding();
-            ImGui.TextUnformatted(feature.Name);
+            ImGui.TextUnformatted(TcLoc.T(feature.Name));
             ImGui.SameLine(0, Theme.Px(Theme.Space.Sm));
             Widgets.Badge(feature.Command);
             // Click the command badge area to copy it
             if (ImGui.IsItemHovered()) {
                 ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-                ImGui.SetTooltip("Click to copy");
+                ImGui.SetTooltip(TcLoc.T("Click to copy"));
                 if (ImGui.IsItemClicked()) ImGui.SetClipboardText(feature.Command);
             }
 
@@ -510,7 +510,7 @@ internal class MainWindow : Window {
 
             if (feature.Parameters.Count > 0) {
                 ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextFaint);
-                ImGui.TextUnformatted("Parameters");
+                ImGui.TextUnformatted(TcLoc.T("Parameters"));
                 ImGui.PopStyleColor();
                 foreach (var parameter in feature.Parameters) {
                     ImGui.SameLine(0, Theme.Px(Theme.Space.Xs));
@@ -520,14 +520,14 @@ internal class MainWindow : Window {
 
             if (feature.Alias.Length > 0) {
                 ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextFaint);
-                ImGui.TextWrapped($"Aliases: {string.Join(", ", feature.Alias)}");
+                ImGui.TextWrapped(TcLoc.T($"Aliases: {string.Join(", ", feature.Alias)}"));
                 ImGui.PopStyleColor();
             }
         }
 
         if (shown == 0) {
             ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextMuted);
-            ImGui.TextWrapped("No commands match your search.");
+            ImGui.TextWrapped(TcLoc.T("No commands match your search."));
             ImGui.PopStyleColor();
         }
     }
@@ -539,16 +539,16 @@ internal class MainWindow : Window {
         if (list.Length == 0) {
             ImGui.Spacing();
             ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextMuted);
-            ImGui.TextWrapped(searchString.Length > 0 || enabledOnly ? "No features match your filters." : "Nothing here yet.");
+            ImGui.TextWrapped(searchString.Length > 0 || enabledOnly ? TcLoc.T("No features match your filters.") : TcLoc.T("Nothing here yet."));
             ImGui.PopStyleColor();
             return;
         }
 
         var searching = searchString.Length > 0;
         if (searching)
-            Widgets.PageHeader(FontAwesomeIcon.Search, "Search Results");
+            Widgets.PageHeader(FontAwesomeIcon.Search, TcLoc.T("Search Results"));
         else
-            Widgets.PageHeader(IconFor(OpenWindow), $"{OpenWindow}");
+            Widgets.PageHeader(IconFor(OpenWindow), TcLoc.T(OpenWindow.ToString()));
 
         foreach (var feature in list) {
             using var card = Widgets.Card(feature.Key);
@@ -596,12 +596,12 @@ internal class MainWindow : Window {
                 ImGui.SameLine(0, Theme.Px(Theme.Space.Sm));
                 ImGui.SetCursorPosY(rowY + (ImGui.GetFrameHeight() - ImGui.GetTextLineHeight() - Theme.Px(4f)) / 2f);
                 if (isNew)
-                    Widgets.Badge("New");
+                    Widgets.Badge(TcLoc.T("New"));
                 else
-                    Widgets.Badge("Updated", Theme.Info);
+                    Widgets.Badge(TcLoc.T("Updated"), Theme.Info);
                 if (ImGui.IsItemHovered()) {
                     ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-                    ImGui.SetTooltip(isNew ? "Added since you last updated. Click to dismiss." : "Has new settings since you last updated. Click to dismiss.");
+                    ImGui.SetTooltip(isNew ? TcLoc.T("Added since you last updated. Click to dismiss.") : TcLoc.T("Has new settings since you last updated. Click to dismiss."));
                     if (ImGui.IsItemClicked()) {
                         if (isNew) NewFeatures.MarkSeen(feature); else NewFeatures.MarkOptionsSeen(feature);
                     }
@@ -614,20 +614,20 @@ internal class MainWindow : Window {
                 ImGui.Dummy(new Vector2(0, ImGui.GetFrameHeight()));
             }
 
-            var status = feature.FeatureDisabled ? ("Unavailable", Theme.Danger)
-                : feature.Enabled ? ("Enabled", Theme.Success)
-                : ("Disabled", Theme.TextMuted);
+            var status = feature.FeatureDisabled ? (TcLoc.T("Unavailable"), Theme.Danger)
+                : feature.Enabled ? (TcLoc.T("Enabled"), Theme.Success)
+                : (TcLoc.T("Disabled"), Theme.TextMuted);
             var gap = Theme.Px(Theme.Space.Xs);
             var showCategory = searching;
             var showChevron = feature.Enabled && feature.HasConfigUI && !disabled;
 
             var badgesWidth = Widgets.BadgeWidth(status.Item1)
-                + (showCategory ? Widgets.BadgeWidth(feature.FeatureType.ToString()) + gap : 0f)
+                + (showCategory ? Widgets.BadgeWidth(TcLoc.T(feature.FeatureType.ToString())) + gap : 0f)
                 + (showChevron ? ImGui.GetFrameHeight() + gap : 0f);
             ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX(), rowRight - badgesWidth));
             ImGui.SetCursorPosY(ImGui.GetCursorPosY() + (ImGui.GetFrameHeight() - ImGui.GetTextLineHeight() - Theme.Px(4f)) / 2f);
             if (showCategory) {
-                Widgets.Badge(feature.FeatureType.ToString(), Theme.Info);
+                Widgets.Badge(TcLoc.T(feature.FeatureType.ToString()), Theme.Info);
                 ImGui.SameLine(0, gap);
             }
             Widgets.Badge(status.Item1, status.Item2);
@@ -642,7 +642,7 @@ internal class MainWindow : Window {
             }
 
             ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextMuted);
-            ImGui.TextWrapped($"{feature.Description}");
+            ImGui.TextWrapped(TcLoc.T(feature.Description));
             ImGui.PopStyleColor();
 
             if (feature.FeatureDisabled) {
@@ -651,11 +651,11 @@ internal class MainWindow : Window {
                 using (Widgets.Card($"disabled{feature.Key}", Theme.Space.Sm,
                            Theme.Danger with { W = 0.10f }, Theme.Danger with { W = 0.40f }, raised: false)) {
                     ImGui.PushStyleColor(ImGuiCol.Text, Theme.Danger);
-                    ImGui.TextWrapped("Disabled");
+                    ImGui.TextWrapped(TcLoc.T("Disabled"));
                     ImGui.PopStyleColor();
                     ImGui.Indent();
                     ImGui.PushStyleColor(ImGuiCol.Text, Theme.Danger);
-                    ImGui.TextWrapped(string.IsNullOrWhiteSpace(feature.DisabledReason) ? "No reason given." : feature.DisabledReason);
+                    ImGui.TextWrapped(string.IsNullOrWhiteSpace(feature.DisabledReason) ? TcLoc.T("No reason given.") : feature.DisabledReason);
                     ImGui.PopStyleColor();
                     ImGui.Unindent();
                 }

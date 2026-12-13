@@ -21,7 +21,7 @@ namespace PandorasBox.Features.Actions;
 public unsafe class AutoConsumables : Feature<AutoConsumables.Configs> {
     public override string Name => "Auto-Use Food and Manuals";
 
-    public override string Description => "Uses your chosen food, and Engineering or Survival Manuals, when their effect has run out or has less than 10 seconds left. Only does so while you are actively playing (an input within the last 5 seconds).";
+    public override string Description => TcLoc.T("Uses your chosen food, and Engineering or Survival Manuals, when their effect has run out or has less than 10 seconds left. Only does so while you are actively playing (an input within the last 5 seconds).");
 
     public override FeatureType FeatureType => FeatureType.Actions;
 
@@ -259,11 +259,11 @@ public unsafe class AutoConsumables : Feature<AutoConsumables.Configs> {
         if (!combo) return false;
 
         ImGui.SetNextItemWidth(-1);
-        ImGui.InputTextWithHint("##Filter", "Search...", ref foodFilter, 64);
-        ImGui.Checkbox("Only show food in my inventory", ref onlyInInventory);
+        ImGui.InputTextWithHint("##Filter", TcLoc.T("Search..."), ref foodFilter, 64);
+        ImGui.Checkbox(TcLoc.L("Only show food in my inventory"), ref onlyInInventory);
         ImGui.Separator();
 
-        if (ImGui.Selectable("None", selected == 0)) {
+        if (ImGui.Selectable(TcLoc.L("None"), selected == 0)) {
             selected = 0;
             changed = true;
         }
@@ -309,7 +309,7 @@ public unsafe class AutoConsumables : Feature<AutoConsumables.Configs> {
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
         using (ImRaii.PushColor(ImGuiCol.Text, global::PandorasBox.UI.Theme.Readable(ImGuiColors.DalamudYellow)))
-            ImGui.TextWrapped("Do not use this alongside other plugins that manage your food or manuals for you. They will both try to use items and can waste them.");
+            ImGui.TextWrapped(TcLoc.T("Do not use this alongside other plugins that manage your food or manuals for you. They will both try to use items and can waste them."));
 
         ImGui.PushItemWidth(300);
         hasChanged |= DrawFoodCombo("Food for combat jobs", ref Config.CombatFood);
@@ -317,13 +317,13 @@ public unsafe class AutoConsumables : Feature<AutoConsumables.Configs> {
         hasChanged |= DrawFoodCombo("Food for gatherers", ref Config.GathererFood);
         ImGui.PopItemWidth();
 
-        hasChanged |= ImGui.Checkbox("Use Engineering Manuals on crafters", ref Config.UseEngineeringManuals);
+        hasChanged |= ImGui.Checkbox(TcLoc.L("Use Engineering Manuals on crafters"), ref Config.UseEngineeringManuals);
         if (Config.UseEngineeringManuals)
             hasChanged |= DrawManualChoices(EngineeringManuals);
 
-        hasChanged |= ImGui.Checkbox("Use Survival Manuals on gatherers", ref Config.UseSurvivalManuals);
+        hasChanged |= ImGui.Checkbox(TcLoc.L("Use Survival Manuals on gatherers"), ref Config.UseSurvivalManuals);
         if (Config.UseSurvivalManuals)
             hasChanged |= DrawManualChoices(SurvivalManuals);
-        hasChanged |= ImGui.Checkbox("Also use in combat", ref Config.UseInCombat);
+        hasChanged |= ImGui.Checkbox(TcLoc.L("Also use in combat"), ref Config.UseInCombat);
     };
 }

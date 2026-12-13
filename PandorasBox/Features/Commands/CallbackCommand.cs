@@ -14,7 +14,7 @@ public unsafe class CallbackCommand : CommandFeature {
     public override string[] Alias => ["/pcall"];
 
     public override List<string> Parameters => ["addonName", "updateStateBool", "atkValues"];
-    public override string Description => "Fires arbitrary callbacks to any addon of your choosing. Play with responsibly.";
+    public override string Description => TcLoc.T("Fires arbitrary callbacks to any addon of your choosing. Play with responsibly.");
 
     private string debugAddon = string.Empty;
     private string debugValues = string.Empty;

@@ -60,7 +60,7 @@ internal static class CommandPalette {
     }
 
     private static void DrawContents(MainWindow window) {
-        Widgets.SearchBox("##paletteInput", "Jump to a tab, feature or command...", ref _query,
+        Widgets.SearchBox("##paletteInput", TcLoc.T("Jump to a tab, feature or command..."), ref _query,
             ImGui.GetContentRegionAvail().X, maxLength: 60, focus: _focusInput);
         _focusInput = false;
 
@@ -74,7 +74,7 @@ internal static class CommandPalette {
 
         if (_results.Count == 0) {
             ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextMuted);
-            ImGui.TextUnformatted("Nothing found.");
+            ImGui.TextUnformatted(TcLoc.T("Nothing found."));
             ImGui.PopStyleColor();
             return;
         }

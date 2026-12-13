@@ -11,7 +11,7 @@ namespace PandorasBox.Features.Other;
 public unsafe class AutoSwitchGatherer : Feature<AutoSwitchGatherer.Configs> {
     public override string Name => "Switch Gatherers Automatically";
 
-    public override string Description => "Switches to the appropriate gathering job when approaching a gathering spot and you have both Triangulate & Prospect active. Must have a gearset for the job to switch to.";
+    public override string Description => TcLoc.T("Switches to the appropriate gathering job when approaching a gathering spot and you have both Triangulate & Prospect active. Must have a gearset for the job to switch to.");
 
     public override FeatureType FeatureType => FeatureType.Other;
 

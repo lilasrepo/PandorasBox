@@ -11,7 +11,7 @@ namespace PandorasBox.Features.Other;
 internal class AfkDummyReset : Feature<AfkDummyReset.Configs> {
     public override string Name => "Inactivity Dummy Reset";
 
-    public override string Description => "Automatically reset enmity on target dummies if you do not perform an action after a specified amount of time.";
+    public override string Description => TcLoc.T("Automatically reset enmity on target dummies if you do not perform an action after a specified amount of time.");
 
     public override FeatureType FeatureType => FeatureType.Other;
 

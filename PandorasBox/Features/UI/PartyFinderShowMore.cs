@@ -9,7 +9,7 @@ namespace PandorasBox.Features.UI;
 public unsafe class PartyFinderShowMore : Feature {
     public override string Name => "Party Finder Show More";
 
-    public override string Description => "Raise the display limit from 50 to the 100 limit actually allowed by the game.";
+    public override string Description => TcLoc.T("Raise the display limit from 50 to the 100 limit actually allowed by the game.");
 
     public override FeatureType FeatureType => FeatureType.UI;
 

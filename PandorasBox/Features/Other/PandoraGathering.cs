@@ -156,7 +156,7 @@ namespace PandorasBox.Features.Other
 
         public override string Name => "Pandora Quick Gather";
 
-        public override string Description => "Replaces the Quick Gather checkbox with a new one that enables better quick gathering. Works on all nodes and can be interrupted at any point by disabling the checkbox. Also remembers your settings between sessions.";
+        public override string Description => TcLoc.T("Replaces the Quick Gather checkbox with a new one that enables better quick gathering. Works on all nodes and can be interrupted at any point by disabling the checkbox. Also remembers your settings between sessions.");
 
         public bool InDiadem => Svc.ClientState.TerritoryType == 939;
 
@@ -357,7 +357,7 @@ namespace PandorasBox.Features.Other
 
                 ImGui.Columns(3, default, false);
 
-                if (ImGui.Checkbox("Enable P. Gathering", ref Config.Gathering))
+                if (ImGui.Checkbox(TcLoc.L("Enable P. Gathering"), ref Config.Gathering))
                 {
                     if (Config.Gathering && node->GetAsAtkComponentCheckBox()->IsChecked)
                         QuickGatherToggle(null);
@@ -370,13 +370,13 @@ namespace PandorasBox.Features.Other
 
                 ImGui.NextColumn();
 
-                if (ImGui.Checkbox("Remember Item", ref Config.RememberLastNode))
+                if (ImGui.Checkbox(TcLoc.L("Remember Item"), ref Config.RememberLastNode))
                     SaveConfig(Config);
 
                 if (ImGui.IsItemHovered() && InDiadem)
                 {
                     ImGui.BeginTooltip();
-                    ImGui.Text("In the Diadem, this will remember the last slot selected and not the last item due to the varying nature of the nodes.");
+                    ImGui.Text(TcLoc.T("In the Diadem, this will remember the last slot selected and not the last item due to the varying nature of the nodes."));
                     ImGui.EndTooltip();
                 }
                 var language = Svc.ClientState.ClientLanguage;
@@ -384,56 +384,56 @@ namespace PandorasBox.Features.Other
                 {
                     case 17:
                         ImGui.NextColumn();
-                        if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(4087).Name.ToString()}", ref Config.Use100GPYield))
+                        if (ImGui.Checkbox(TcLoc.L($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(4087).Name.ToString()}"), ref Config.Use100GPYield))
                         {
                             Config.UseGivingLand = false;
                             Config.UseTwelvesBounty = false;
                             SaveConfig(Config);
                         }
                         ImGui.NextColumn();
-                        if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(224).Name.ToString()}", ref Config.Use500GPYield))
+                        if (ImGui.Checkbox(TcLoc.L($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(224).Name.ToString()}"), ref Config.Use500GPYield))
                         {
                             Config.UseGivingLand = false;
                             Config.UseTwelvesBounty = false;
                             SaveConfig(Config);
                         }
                         ImGui.NextColumn();
-                        if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(21204).Name.ToString()}", ref Config.UseTidings))
+                        if (ImGui.Checkbox(TcLoc.L($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(21204).Name.ToString()}"), ref Config.UseTidings))
                         {
                             Config.UseGivingLand = false;
                             Config.UseTwelvesBounty = false;
                             SaveConfig(Config);
                         }
                         ImGui.NextColumn();
-                        if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(215).Name.ToString()}", ref Config.UseSolidReason))
+                        if (ImGui.Checkbox(TcLoc.L($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(215).Name.ToString()}"), ref Config.UseSolidReason))
                         {
                             SaveConfig(Config);
                         }
                         break;
                     case 16:
                         ImGui.NextColumn();
-                        if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(4073).Name.ToString()}", ref Config.Use100GPYield))
+                        if (ImGui.Checkbox(TcLoc.L($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(4073).Name.ToString()}"), ref Config.Use100GPYield))
                         {
                             Config.UseGivingLand = false;
                             Config.UseTwelvesBounty = false;
                             SaveConfig(Config);
                         }
                         ImGui.NextColumn();
-                        if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(241).Name.ToString()}", ref Config.Use500GPYield))
+                        if (ImGui.Checkbox(TcLoc.L($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(241).Name.ToString()}"), ref Config.Use500GPYield))
                         {
                             Config.UseGivingLand = false;
                             Config.UseTwelvesBounty = false;
                             SaveConfig(Config);
                         }
                         ImGui.NextColumn();
-                        if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(21203).Name.ToString()}", ref Config.UseTidings))
+                        if (ImGui.Checkbox(TcLoc.L($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(21203).Name.ToString()}"), ref Config.UseTidings))
                         {
                             Config.UseGivingLand = false;
                             Config.UseTwelvesBounty = false;
                             SaveConfig(Config);
                         }
                         ImGui.NextColumn();
-                        if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(232).Name.ToString()}", ref Config.UseSolidReason))
+                        if (ImGui.Checkbox(TcLoc.L($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(232).Name.ToString()}"), ref Config.UseSolidReason))
                         {
                             SaveConfig(Config);
                         }
@@ -441,7 +441,7 @@ namespace PandorasBox.Features.Other
                 }
 
                 ImGui.NextColumn();
-                if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(4590).Name.ToString()}", ref Config.UseGivingLand))
+                if (ImGui.Checkbox(TcLoc.L($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(4590).Name.ToString()}"), ref Config.UseGivingLand))
                 {
                     Config.Use100GPYield = false;
                     Config.Use500GPYield = false;
@@ -450,7 +450,7 @@ namespace PandorasBox.Features.Other
                 }
 
                 ImGui.NextColumn();
-                if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(282).Name.ToString().ToTitleCase()}", ref Config.UseTwelvesBounty))
+                if (ImGui.Checkbox(TcLoc.L($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(282).Name.ToString().ToTitleCase()}"), ref Config.UseTwelvesBounty))
                 {
                     Config.Use100GPYield = false;
                     Config.Use500GPYield = false;
@@ -459,7 +459,7 @@ namespace PandorasBox.Features.Other
                 }
 
                 ImGui.NextColumn();
-                if (ImGui.Checkbox($"Reveal Hidden Items", ref Config.UseLuck))
+                if (ImGui.Checkbox(TcLoc.L($"Reveal Hidden Items"), ref Config.UseLuck))
                     SaveConfig(Config);
 
                 ImGui.Columns(1);
@@ -715,15 +715,15 @@ namespace PandorasBox.Features.Other
 
         protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) =>
         {
-            if (ImGui.Checkbox($"Hold Shift / {GamePad.ControllerButtons[Dalamud.Game.ClientState.GamePad.GamepadButtons.L2]} to Temporarily Disable on Starting a Node", ref Config.ShiftStop))
+            if (ImGui.Checkbox(TcLoc.L($"Hold Shift / {GamePad.ControllerButtons[Dalamud.Game.ClientState.GamePad.GamepadButtons.L2]} to Temporarily Disable on Starting a Node"), ref Config.ShiftStop))
                 SaveConfig(Config);
 
-            if (ImGui.Checkbox($"Disable Starting Buffs on Nodes with Collectibles", ref Config.CollectibleStop))
+            if (ImGui.Checkbox(TcLoc.L($"Disable Starting Buffs on Nodes with Collectibles"), ref Config.CollectibleStop))
                 SaveConfig(Config);
 
-            ImGuiComponents.HelpMarker("This will stop Pandora from using any actions when you start a node with a collectible on it. This is intended to prevent wasting GP on buffs that don't apply to collectibles.");
+            ImGuiComponents.HelpMarker(TcLoc.T("This will stop Pandora from using any actions when you start a node with a collectible on it. This is intended to prevent wasting GP on buffs that don't apply to collectibles."));
 
-            if (ImGui.Checkbox("Enable Pandora Gathering", ref Config.Gathering))
+            if (ImGui.Checkbox(TcLoc.L("Enable Pandora Gathering"), ref Config.Gathering))
             {
                 if (!Config.Gathering)
                     TaskManager.Abort();
@@ -731,25 +731,25 @@ namespace PandorasBox.Features.Other
                 SaveConfig(Config);
             }
 
-            if (ImGui.Checkbox("Remember Item Between Nodes", ref Config.RememberLastNode))
+            if (ImGui.Checkbox(TcLoc.L("Remember Item Between Nodes"), ref Config.RememberLastNode))
                 SaveConfig(Config);
 
             if (Config.RememberLastNode)
             {
                 using var _ = ImRaii.PushIndent();
-                if (ImGui.Checkbox("Don't Buff if Item Not Present", ref Config.DontBuffIfItemNotPresent))
+                if (ImGui.Checkbox(TcLoc.L("Don't Buff if Item Not Present"), ref Config.DontBuffIfItemNotPresent))
                     SaveConfig(Config);
             }
 
             if (ImGui.IsItemHovered() && InDiadem)
             {
                 ImGui.BeginTooltip();
-                ImGui.Text("In the Diadem, this will remember the last slot selected and not the last item due to the varying nature of the nodes.");
+                ImGui.Text(TcLoc.T("In the Diadem, this will remember the last slot selected and not the last item due to the varying nature of the nodes."));
                 ImGui.EndTooltip();
             }
             var language = Svc.ClientState.ClientLanguage;
 
-            if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(4087).Name.ToString()} / {Svc.Data.GetExcelSheet<Action>(language).GetRow(4073).Name.ToString()}", ref Config.Use100GPYield))
+            if (ImGui.Checkbox(TcLoc.L($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(4087).Name.ToString()} / {Svc.Data.GetExcelSheet<Action>(language).GetRow(4073).Name.ToString()}"), ref Config.Use100GPYield))
             {
                 Config.UseGivingLand = false;
                 Config.UseTwelvesBounty = false;
@@ -759,11 +759,11 @@ namespace PandorasBox.Features.Other
             if (Config.Use100GPYield)
             {
                 ImGui.PushItemWidth(300);
-                if (ImGui.SliderInt("Min. GP###MinGP1", ref Config.GP100Yield, 100, 1000))
+                if (ImGui.SliderInt(TcLoc.L("Min. GP###MinGP1"), ref Config.GP100Yield, 100, 1000))
                     SaveConfig(Config);
             }
 
-            if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(224).Name.ToString()} / {Svc.Data.GetExcelSheet<Action>(language).GetRow(241).Name.ToString()}", ref Config.Use500GPYield))
+            if (ImGui.Checkbox(TcLoc.L($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(224).Name.ToString()} / {Svc.Data.GetExcelSheet<Action>(language).GetRow(241).Name.ToString()}"), ref Config.Use500GPYield))
             {
                 Config.UseGivingLand = false;
                 Config.UseTwelvesBounty = false;
@@ -773,11 +773,11 @@ namespace PandorasBox.Features.Other
             if (Config.Use500GPYield)
             {
                 ImGui.PushItemWidth(300);
-                if (ImGui.SliderInt("Min. GP###MinGP2", ref Config.GP500Yield, 500, 1000))
+                if (ImGui.SliderInt(TcLoc.L("Min. GP###MinGP2"), ref Config.GP500Yield, 500, 1000))
                     SaveConfig(Config);
             }
 
-            if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(21204).Name.ToString()} / {Svc.Data.GetExcelSheet<Action>(language).GetRow(21203).Name.ToString()}", ref Config.UseTidings))
+            if (ImGui.Checkbox(TcLoc.L($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(21204).Name.ToString()} / {Svc.Data.GetExcelSheet<Action>(language).GetRow(21203).Name.ToString()}"), ref Config.UseTidings))
             {
                 Config.UseGivingLand = false;
                 Config.UseTwelvesBounty = false;
@@ -787,18 +787,18 @@ namespace PandorasBox.Features.Other
             if (Config.UseTidings)
             {
                 ImGui.PushItemWidth(300);
-                if (ImGui.SliderInt("Min. GP###MinGP3", ref Config.GPTidings, 200, 1000))
+                if (ImGui.SliderInt(TcLoc.L("Min. GP###MinGP3"), ref Config.GPTidings, 200, 1000))
                     SaveConfig(Config);
             }
 
             if (Config.UseTidings)
             {
                 ImGui.PushItemWidth(300);
-                if (ImGui.SliderInt("Min. Gatherer's Boon% For Tidings", ref Config.GatherersBoon, 1, 100))
+                if (ImGui.SliderInt(TcLoc.L("Min. Gatherer's Boon% For Tidings"), ref Config.GatherersBoon, 1, 100))
                     SaveConfig(Config);
             }
 
-            if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(215).Name.ToString()} / {Svc.Data.GetExcelSheet<Action>(language).GetRow(232).Name.ToString()}", ref Config.UseSolidReason))
+            if (ImGui.Checkbox(TcLoc.L($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(215).Name.ToString()} / {Svc.Data.GetExcelSheet<Action>(language).GetRow(232).Name.ToString()}"), ref Config.UseSolidReason))
             {
                 SaveConfig(Config);
             }
@@ -806,11 +806,11 @@ namespace PandorasBox.Features.Other
             if (Config.UseSolidReason)
             {
                 ImGui.PushItemWidth(300);
-                if (ImGui.SliderInt("Min. GP###MinGP4", ref Config.GPSolidReason, 300, 1000))
+                if (ImGui.SliderInt(TcLoc.L("Min. GP###MinGP4"), ref Config.GPSolidReason, 300, 1000))
                     SaveConfig(Config);
             }
 
-            if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(4590).Name.ToString()}", ref Config.UseGivingLand))
+            if (ImGui.Checkbox(TcLoc.L($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(4590).Name.ToString()}"), ref Config.UseGivingLand))
             {
                 Config.Use100GPYield = false;
                 Config.Use500GPYield = false;
@@ -821,11 +821,11 @@ namespace PandorasBox.Features.Other
             if (Config.UseGivingLand)
             {
                 ImGui.PushItemWidth(300);
-                if (ImGui.SliderInt("Min. GP###MinGP5", ref Config.GPGivingLand, 200, 1000))
+                if (ImGui.SliderInt(TcLoc.L("Min. GP###MinGP5"), ref Config.GPGivingLand, 200, 1000))
                     SaveConfig(Config);
             }
 
-            if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(282).Name.ToString().ToTitleCase()}", ref Config.UseTwelvesBounty))
+            if (ImGui.Checkbox(TcLoc.L($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(282).Name.ToString().ToTitleCase()}"), ref Config.UseTwelvesBounty))
             {
                 Config.Use100GPYield = false;
                 Config.Use500GPYield = false;
@@ -836,17 +836,17 @@ namespace PandorasBox.Features.Other
             if (Config.UseTwelvesBounty)
             {
                 ImGui.PushItemWidth(300);
-                if (ImGui.SliderInt("Min. GP###MinGP6", ref Config.GPTwelvesBounty, 150, 1000))
+                if (ImGui.SliderInt(TcLoc.L("Min. GP###MinGP6"), ref Config.GPTwelvesBounty, 150, 1000))
                     SaveConfig(Config);
             }
 
-            if (ImGui.Checkbox($"Reveal Hidden Items", ref Config.UseLuck))
+            if (ImGui.Checkbox(TcLoc.L($"Reveal Hidden Items"), ref Config.UseLuck))
                 SaveConfig(Config);
 
             if (Config.UseLuck)
             {
                 ImGui.PushItemWidth(300);
-                if (ImGui.SliderInt("Min. GP###MinGP7", ref Config.GPLuck, 200, 1000))
+                if (ImGui.SliderInt(TcLoc.L("Min. GP###MinGP7"), ref Config.GPLuck, 200, 1000))
                     SaveConfig(Config);
             }
 

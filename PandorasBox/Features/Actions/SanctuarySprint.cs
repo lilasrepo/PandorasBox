@@ -9,7 +9,7 @@ namespace PandorasBox.Features;
 public unsafe class SanctuarySprint : Feature<SanctuarySprint.Configs> {
     public override string Name => "Auto-Sprint on Island Sanctuary";
 
-    public override string Description => "Automatically uses Isle Sprint.";
+    public override string Description => TcLoc.T("Automatically uses Isle Sprint.");
 
     public override FeatureType FeatureType => FeatureType.Actions;
 

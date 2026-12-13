@@ -22,7 +22,7 @@ namespace PandorasBox.Features.UI;
 
 internal unsafe class FCChestQuickDeposit : Feature<FCChestQuickDeposit.Configs> {
     public override string Name => "FC Chest Quick Deposit & Withdraw";
-    public override string Description => "Adds a context menu to items whilst the FC chest is open to quickly deposit them, or withdraw them from the chest.";
+    public override string Description => TcLoc.T("Adds a context menu to items whilst the FC chest is open to quickly deposit them, or withdraw them from the chest.");
     public override FeatureType FeatureType => FeatureType.UI;
 
     public override bool UseAutoConfig => true;

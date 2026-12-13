@@ -17,7 +17,7 @@ public unsafe class QuickPlateLink : CommandFeature {
     public override string[] Alias => ["/pgl"];
 
     public override List<string> Parameters => ["[-r <role>]", "[-j <jobs>]", "[-g <gearset names/nums>]", "[-n plate number]"];
-    public override string Description => "For quickly linking multiple gearsets to a glamour plate.";
+    public override string Description => TcLoc.T("For quickly linking multiple gearsets to a glamour plate.");
 
     public override FeatureType FeatureType => FeatureType.Commands;
 

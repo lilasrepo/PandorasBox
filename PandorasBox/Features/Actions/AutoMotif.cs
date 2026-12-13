@@ -10,7 +10,7 @@ namespace PandorasBox.Features.Actions;
 
 internal class AutoMotif : Feature<AutoMotif.Configs> {
     public override string Name => "Auto-Motif (Out of Combat)";
-    public override string Description => "Automatically draws motifs when outside of combat and not in a sanctuary.";
+    public override string Description => TcLoc.T("Automatically draws motifs when outside of combat and not in a sanctuary.");
     public override FeatureType FeatureType => FeatureType.Actions;
 
     // The Creature, Weapon and Landscape Motif buttons. The game turns each into the motif it would

@@ -17,7 +17,7 @@ namespace PandorasBox.Features;
 public unsafe partial class CoordsToMapLink : Feature {
     public override string Name => "Preserve Map Links in Clipboard";
 
-    public override string Description => "Preserves the formatting for map links so they can be interacted with after pasting.";
+    public override string Description => TcLoc.T("Preserves the formatting for map links so they can be interacted with after pasting.");
 
     public override FeatureType FeatureType => FeatureType.ChatFeature;
 

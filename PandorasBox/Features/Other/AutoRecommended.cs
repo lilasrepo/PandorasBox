@@ -8,7 +8,7 @@ namespace PandorasBox.Features.Other;
 public unsafe class AutoRecommended : Feature<AutoRecommended.Configs> {
     public override string Name => "Auto-Equip Recommended Gear";
 
-    public override string Description => "Automatically equip recommended gear upon job changing.";
+    public override string Description => TcLoc.T("Automatically equip recommended gear upon job changing.");
 
     public class Configs : FeatureConfig {
         [FeatureConfigOption("Update Gearset")]

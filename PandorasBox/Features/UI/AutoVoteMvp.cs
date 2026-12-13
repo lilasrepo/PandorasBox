@@ -19,7 +19,7 @@ namespace PandorasBox.Features.UI;
 
 public unsafe class AutoVoteMvp : Feature<AutoVoteMvp.Configs> {
     public override string Name => "Auto-Commendation after Duty";
-    public override string Description => "Automatically give a commendation to a random player in your party at the end of a duty.";
+    public override string Description => TcLoc.T("Automatically give a commendation to a random player in your party at the end of a duty.");
     public override FeatureType FeatureType => FeatureType.UI;
 
     public override bool UseAutoConfig => false;
@@ -231,35 +231,35 @@ public unsafe class AutoVoteMvp : Feature<AutoVoteMvp.Configs> {
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool _) => {
         bool hasChanged = false;
-        if (ImGui.RadioButton("Prioritize Tank Vote", Config.Priority == 0)) {
+        if (ImGui.RadioButton(TcLoc.L("Prioritize Tank Vote"), Config.Priority == 0)) {
             Config.Priority = 0;
             hasChanged = true;
         }
 
-        if (ImGui.RadioButton("Prioritize Healer Vote", Config.Priority == 1)) {
+        if (ImGui.RadioButton(TcLoc.L("Prioritize Healer Vote"), Config.Priority == 1)) {
             Config.Priority = 1;
             hasChanged = true;
         }
 
-        if (ImGui.RadioButton("Prioritize DPS Vote", Config.Priority == 2)) {
+        if (ImGui.RadioButton(TcLoc.L("Prioritize DPS Vote"), Config.Priority == 2)) {
             Config.Priority = 2;
             hasChanged = true;
         }
 
-        if (ImGui.RadioButton("No Priority", Config.Priority == 3)) {
+        if (ImGui.RadioButton(TcLoc.L("No Priority"), Config.Priority == 3)) {
             Config.Priority = 3;
             hasChanged = true;
         }
 
-        if (ImGui.Checkbox("Hide Chat Message", ref Config.HideChat))
+        if (ImGui.Checkbox(TcLoc.L("Hide Chat Message"), ref Config.HideChat))
             hasChanged = true;
 
-        if (ImGui.Checkbox("Exclude Party Members That Die", ref Config.ExcludeDeaths))
+        if (ImGui.Checkbox(TcLoc.L("Exclude Party Members That Die"), ref Config.ExcludeDeaths))
             hasChanged = true;
 
         if (Config.ExcludeDeaths) {
-            if (ImGui.DragInt("How Many Times?", ref Config.HowManyDeaths, 0.01f, 1, 100)) hasChanged = true;
-            if (ImGui.Checkbox("Reset Death Tracker on Wipe", ref Config.ResetOnWipe)) hasChanged = true;
+            if (ImGui.DragInt(TcLoc.L("How Many Times?"), ref Config.HowManyDeaths, 0.01f, 1, 100)) hasChanged = true;
+            if (ImGui.Checkbox(TcLoc.L("Reset Death Tracker on Wipe"), ref Config.ResetOnWipe)) hasChanged = true;
         }
 
         if (hasChanged)

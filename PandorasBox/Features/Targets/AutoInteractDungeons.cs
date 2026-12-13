@@ -16,7 +16,7 @@ namespace PandorasBox.Features.Targets;
 public unsafe class AutoInteractDungeons : Feature<AutoInteractDungeons.Configs> {
     public override string Name => "Auto-interact with Objects in Instances";
 
-    public override string Description => "Automatically try to pick all the keys, levers, and other thingymabobs. Also works to try and open doors and stuff. (VERY EXPERIMENTAL)";
+    public override string Description => TcLoc.T("Automatically try to pick all the keys, levers, and other thingymabobs. Also works to try and open doors and stuff. (VERY EXPERIMENTAL)");
 
     public override FeatureType FeatureType => FeatureType.Targeting;
 
@@ -172,23 +172,23 @@ public unsafe class AutoInteractDungeons : Feature<AutoInteractDungeons.Configs>
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
         var defaultAttr = new FeatureConfigOptionAttribute("");
         ImGui.PushItemWidth(300);
-        if (ImGui.SliderFloat($"Set delay (seconds)", ref Config.ThrottleF, 0.1f, 10f, defaultAttr.Format)) hasChanged = true;
-        if (ImGui.SliderFloat($"Cooldown after interacting (seconds)", ref Config.Cooldown, 0.1f, 10f, defaultAttr.Format)) hasChanged = true;
-        if (ImGui.SliderFloat($"Max Distance (yalms)", ref Config.MaxDistance, 0.5f, 5f, defaultAttr.Format)) hasChanged = true;
-        if (ImGui.SliderFloat($"Max Height Difference (yalms)", ref Config.MaxHeight, 0.1f, 10f, defaultAttr.Format)) hasChanged = true;
-        if (ImGui.Checkbox($"Exclude Combat", ref Config.ExcludeCombat)) hasChanged = true;
-        if (ImGui.Checkbox($"Exclude Exits", ref Config.ExcludeExit)) hasChanged = true;
-        if (ImGui.Checkbox($"Only Attempt Whilst Not Moving", ref Config.OnlyStanding)) hasChanged = true;
+        if (ImGui.SliderFloat(TcLoc.L($"Set delay (seconds)"), ref Config.ThrottleF, 0.1f, 10f, defaultAttr.Format)) hasChanged = true;
+        if (ImGui.SliderFloat(TcLoc.L($"Cooldown after interacting (seconds)"), ref Config.Cooldown, 0.1f, 10f, defaultAttr.Format)) hasChanged = true;
+        if (ImGui.SliderFloat(TcLoc.L($"Max Distance (yalms)"), ref Config.MaxDistance, 0.5f, 5f, defaultAttr.Format)) hasChanged = true;
+        if (ImGui.SliderFloat(TcLoc.L($"Max Height Difference (yalms)"), ref Config.MaxHeight, 0.1f, 10f, defaultAttr.Format)) hasChanged = true;
+        if (ImGui.Checkbox(TcLoc.L($"Exclude Combat"), ref Config.ExcludeCombat)) hasChanged = true;
+        if (ImGui.Checkbox(TcLoc.L($"Exclude Exits"), ref Config.ExcludeExit)) hasChanged = true;
+        if (ImGui.Checkbox(TcLoc.L($"Only Attempt Whilst Not Moving"), ref Config.OnlyStanding)) hasChanged = true;
 
-        if (ImGui.RadioButton($"Try Interact Method 1 (interacts with most things)", Config.InteractMethod == 1)) {
+        if (ImGui.RadioButton(TcLoc.L($"Try Interact Method 1 (interacts with most things)"), Config.InteractMethod == 1)) {
             Config.InteractMethod = 1;
             hasChanged = true;
         }
-        if (ImGui.RadioButton($"Try Interact Method 2 (interacts with things method 1 doesn't)", Config.InteractMethod == 2)) {
+        if (ImGui.RadioButton(TcLoc.L($"Try Interact Method 2 (interacts with things method 1 doesn't)"), Config.InteractMethod == 2)) {
             Config.InteractMethod = 2;
             hasChanged = true;
         }
-        if (ImGui.RadioButton($"Try Interact with Both Methods (buggy on many things, use with caution)", Config.InteractMethod == 3)) {
+        if (ImGui.RadioButton(TcLoc.L($"Try Interact with Both Methods (buggy on many things, use with caution)"), Config.InteractMethod == 3)) {
             Config.InteractMethod = 3;
             hasChanged = true;
         }

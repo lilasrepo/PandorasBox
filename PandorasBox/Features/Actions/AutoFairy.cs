@@ -9,7 +9,7 @@ namespace PandorasBox.Features.Actions;
 public unsafe class AutoFairy : Feature<AutoFairy.Configs> {
     public override string Name => "Auto-Summon Fairy/Carbuncle";
 
-    public override string Description => "Automatically summons your Fairy or Carbuncle upon switching to SCH or SMN respectively.";
+    public override string Description => TcLoc.T("Automatically summons your Fairy or Carbuncle upon switching to SCH or SMN respectively.");
 
     public override FeatureType FeatureType => FeatureType.Actions;
 

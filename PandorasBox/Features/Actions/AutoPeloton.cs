@@ -14,7 +14,7 @@ namespace PandorasBox.Features;
 public unsafe class AutoPeloton : Feature<AutoPeloton.Configs> {
     public override string Name => "Auto-Peloton";
 
-    public override string Description => "Uses Peloton automatically outside of combat. (Physical Ranged only)";
+    public override string Description => TcLoc.T("Uses Peloton automatically outside of combat. (Physical Ranged only)");
 
     public override FeatureType FeatureType => FeatureType.Actions;
 
@@ -132,10 +132,10 @@ public unsafe class AutoPeloton : Feature<AutoPeloton.Configs> {
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
         ImGui.PushItemWidth(300);
-        if (ImGui.SliderFloat("Set Delay (seconds)", ref Config.ThrottleF, 0.1f, 10f, "%.1f")) hasChanged = true;
-        if (ImGui.Checkbox("Function only in a duty", ref Config.OnlyInDuty)) hasChanged = true;
-        if (ImGui.Checkbox("Use whilst walk status is toggled", ref Config.RPWalk)) hasChanged = true;
-        if (ImGui.Checkbox("Exclude Housing Zones", ref Config.ExcludeHousing)) hasChanged = true;
-        if (ImGui.Checkbox($"Abort pending Peloton use during countdown", ref Config.AbortCooldown)) hasChanged = true;
+        if (ImGui.SliderFloat(TcLoc.L("Set Delay (seconds)"), ref Config.ThrottleF, 0.1f, 10f, "%.1f")) hasChanged = true;
+        if (ImGui.Checkbox(TcLoc.L("Function only in a duty"), ref Config.OnlyInDuty)) hasChanged = true;
+        if (ImGui.Checkbox(TcLoc.L("Use whilst walk status is toggled"), ref Config.RPWalk)) hasChanged = true;
+        if (ImGui.Checkbox(TcLoc.L("Exclude Housing Zones"), ref Config.ExcludeHousing)) hasChanged = true;
+        if (ImGui.Checkbox(TcLoc.L($"Abort pending Peloton use during countdown"), ref Config.AbortCooldown)) hasChanged = true;
     };
 }

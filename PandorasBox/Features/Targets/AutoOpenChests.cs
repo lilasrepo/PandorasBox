@@ -20,7 +20,7 @@ namespace PandorasBox.Features.Targets;
 public unsafe class AutoOpenChests : Feature<AutoOpenChests.Configs> {
     public override string Name => "Automatically Open Chests";
 
-    public override string Description => "Walk up to a chest to automatically open it. (Does not work with Deep Dungeon chests)";
+    public override string Description => TcLoc.T("Walk up to a chest to automatically open it. (Does not work with Deep Dungeon chests)");
 
     public override FeatureType FeatureType => FeatureType.Targeting;
 

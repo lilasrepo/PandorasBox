@@ -27,7 +27,7 @@ namespace PandorasBox.Features.UI;
 public unsafe class Desynth : Feature<Desynth.Configs> {
     public override string Name => "Desynth All";
 
-    public override string Description => "Adds a button to the desynthesis window to desynth all from the current dropdown. (Disclaimer: Pandora takes no responsibility for the loss of any Ultimate weapons or other rare items. Please use responsibly.)";
+    public override string Description => TcLoc.T("Adds a button to the desynthesis window to desynth all from the current dropdown. (Disclaimer: Pandora takes no responsibility for the loss of any Ultimate weapons or other rare items. Please use responsibly.)");
 
     public override FeatureType FeatureType => FeatureType.UI;
 
@@ -522,15 +522,15 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
 
         ImGui.SetNextWindowSize(new System.Numerics.Vector2(350, 300) * ImGuiHelpers.GlobalScale, ImGuiCond.FirstUseEver);
         if (ImGui.Begin("Desynth All Block List###PandoraDesynthBlockList", ref blockWindowOpen)) {
-            ImGui.TextWrapped("Desynth All skips these items. Right click an item in the desynthesis window to add it.");
+            ImGui.TextWrapped(TcLoc.T("Desynth All skips these items. Right click an item in the desynthesis window to add it."));
             ImGui.Separator();
 
             if (Config.BlockedItems.Count == 0)
-                ImGui.TextDisabled("No items blocked.");
+                ImGui.TextDisabled(TcLoc.T("No items blocked."));
 
             uint? toRemove = null;
             foreach (var (itemId, name) in Config.BlockedItems.Select(id => (id, ItemName(id))).OrderBy(x => x.Item2)) {
-                if (ImGui.SmallButton($"Remove##{itemId}"))
+                if (ImGui.SmallButton(TcLoc.L($"Remove##{itemId}")))
                     toRemove = itemId;
                 ImGui.SameLine();
                 ImGui.TextUnformatted(name);
@@ -545,7 +545,7 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
         ImGui.SetNextItemWidth(200 * ImGuiHelpers.GlobalScale);
-        if (ImGui.BeginCombo("Item quality to desynth", QualityLabel(Config.Quality))) {
+        if (ImGui.BeginCombo(TcLoc.L("Item quality to desynth"), QualityLabel(Config.Quality))) {
             foreach (var quality in System.Enum.GetValues<QualityFilter>()) {
                 if (ImGui.Selectable(QualityLabel(quality), Config.Quality == quality)) {
                     Config.Quality = quality;
@@ -556,11 +556,11 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
             ImGui.EndCombo();
         }
 
-        hasChanged |= ImGui.Checkbox("Don't desynth items that are in a gearset", ref Config.SkipGearsetItems);
+        hasChanged |= ImGui.Checkbox(TcLoc.L("Don't desynth items that are in a gearset"), ref Config.SkipGearsetItems);
 
-        if (ImGui.Button($"Open block list ({Config.BlockedItems.Count})"))
+        if (ImGui.Button(TcLoc.L($"Open block list ({Config.BlockedItems.Count})")))
             blockWindowOpen = true;
-        ImGui.TextWrapped("Right click an item in the desynthesis window to add it to the block list. Blocked items are never desynthed by Desynth All.");
+        ImGui.TextWrapped(TcLoc.T("Right click an item in the desynthesis window to add it to the block list. Blocked items are never desynthed by Desynth All."));
     };
 
     private static string QualityLabel(QualityFilter quality) => quality switch {

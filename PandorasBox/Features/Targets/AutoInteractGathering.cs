@@ -17,7 +17,7 @@ namespace PandorasBox.Features.Targets;
 
 public unsafe class AutoInteractGathering : Feature<AutoInteractGathering.Configs> {
     public override string Name => "Auto-interact with Gathering Nodes";
-    public override string Description => "Interacts with gathering nodes when close enough and on the correct job.";
+    public override string Description => TcLoc.T("Interacts with gathering nodes when close enough and on the correct job.");
 
     public override FeatureType FeatureType => FeatureType.Targeting;
 

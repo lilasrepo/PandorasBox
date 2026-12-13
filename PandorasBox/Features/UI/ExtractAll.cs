@@ -17,7 +17,7 @@ namespace PandorasBox.Features.UI
     {
         public override string Name => "Extract All Materia";
 
-        public override string Description => "Adds a button to the extract materia window to start extracting all.";
+        public override string Description => TcLoc.T("Adds a button to the extract materia window to start extracting all.");
 
         public override FeatureType FeatureType => FeatureType.UI;
 
@@ -75,7 +75,7 @@ namespace PandorasBox.Features.UI
 
                     if (!Extracting)
                     {
-                        if (ImGui.Button($"Extract All###StartExtract", size))
+                        if (ImGui.Button(TcLoc.L($"Extract All###StartExtract"), size))
                         {
                             Extracting = true;
                             TryExtractAll();
@@ -83,7 +83,7 @@ namespace PandorasBox.Features.UI
                     }
                     else
                     {
-                        if (ImGui.Button($"Extracting. Click to abort.###AbortExtract", size))
+                        if (ImGui.Button(TcLoc.L($"Extracting. Click to abort.###AbortExtract"), size))
                         {
                             Abort();
                         }

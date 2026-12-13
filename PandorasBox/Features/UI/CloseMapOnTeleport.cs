@@ -9,7 +9,7 @@ namespace PandorasBox.Features.UI;
 public unsafe class CloseMapOnTeleport : Feature<CloseMapOnTeleport.Configs> {
     public override string Name => "Close Map When Teleporting";
 
-    public override string Description => "Closes the map window when you start casting Teleport.";
+    public override string Description => TcLoc.T("Closes the map window when you start casting Teleport.");
 
     public override FeatureType FeatureType => FeatureType.UI;
 

@@ -9,7 +9,7 @@ namespace PandorasBox.Features.Actions;
 public unsafe class AutoProspectTriangulate : Feature<AutoProspectTriangulate.Configs> {
     public override string Name => "Auto-Prospect/Triangulate";
 
-    public override string Description => "When switching to MIN or BTN, automatically activate the other jobs searching ability.";
+    public override string Description => TcLoc.T("When switching to MIN or BTN, automatically activate the other jobs searching ability.");
 
     public override FeatureType FeatureType => FeatureType.Actions;
 

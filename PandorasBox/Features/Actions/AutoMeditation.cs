@@ -13,7 +13,7 @@ namespace PandorasBox.Features.Actions;
 internal class AutoMeditation : Feature {
     public override string Name => "Auto-Meditation";
 
-    public override string Description => "Automatically use Meditation when out of combat.";
+    public override string Description => TcLoc.T("Automatically use Meditation when out of combat.");
 
     public override FeatureType FeatureType => FeatureType.Actions;
 

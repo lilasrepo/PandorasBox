@@ -12,7 +12,7 @@ namespace PandorasBox.Features.Actions;
 
 internal class AutoSoulsow : Feature {
     public override string Name => "Auto-Soulsow (Out of Combat)";
-    public override string Description => "Automatically uses Soulsow when outside of combat and not in a sanctuary.";
+    public override string Description => TcLoc.T("Automatically uses Soulsow when outside of combat and not in a sanctuary.");
     public override FeatureType FeatureType => FeatureType.Actions;
 
     public override void Enable() {

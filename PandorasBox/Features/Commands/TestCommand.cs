@@ -11,7 +11,7 @@ public unsafe class TestCommand : CommandFeature {
     public override string[] Alias => ["/pan-t"];
 
     public override List<string> Parameters => ["test", "test2", "test3"];
-    public override string Description => "This is a test command.";
+    public override string Description => TcLoc.T("This is a test command.");
 
     public override FeatureType FeatureType => FeatureType.Commands;
 

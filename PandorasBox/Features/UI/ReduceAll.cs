@@ -15,7 +15,7 @@ namespace PandorasBox.Features.UI
     {
         public override string Name => "Reduce All Items";
 
-        public override string Description => "Adds a button to Aetherial Reduction to process all items.";
+        public override string Description => TcLoc.T("Adds a button to Aetherial Reduction to process all items.");
 
         public override FeatureType FeatureType => FeatureType.UI;
 
@@ -78,13 +78,13 @@ namespace PandorasBox.Features.UI
 
                 if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Mounted])
                 {
-                    ImGui.Text("You are mounted, please dismount");
+                    ImGui.Text(TcLoc.T("You are mounted, please dismount"));
                 }
                 else
                 {
                     if (!Reducing)
                     {
-                        if (ImGui.Button($"Reduce All###StartReduce", size))
+                        if (ImGui.Button(TcLoc.L($"Reduce All###StartReduce"), size))
                         {
                             Reducing = true;
                             TaskManager.Enqueue(() => YesAlready.Lock());
@@ -94,7 +94,7 @@ namespace PandorasBox.Features.UI
                     }
                     else
                     {
-                        if (ImGui.Button($"Reducing. Click to abort.###AbortReduce", size))
+                        if (ImGui.Button(TcLoc.L($"Reducing. Click to abort.###AbortReduce"), size))
                         {
                             Reducing = false;
                             TaskManager.Abort();

@@ -10,7 +10,7 @@ public class InteractCommand : CommandFeature {
 
     public override string[] Alias => ["/pint"];
 
-    public override string Description => "Interacts with your current target.";
+    public override string Description => TcLoc.T("Interacts with your current target.");
 
     public override unsafe void DrawDebug() {
         DebugTools.Value("Target", DebugTools.Describe(Svc.Targets.Target));

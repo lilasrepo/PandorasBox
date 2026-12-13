@@ -10,7 +10,7 @@ namespace PandorasBox.Features.Actions;
 internal class AutoFollowFairy : Feature {
     public override string Name => "Auto-Follow Fairy";
 
-    public override string Description => "After combat, automatically call your fairy to follow you. Useful if you've placed it manually.";
+    public override string Description => TcLoc.T("After combat, automatically call your fairy to follow you. Useful if you've placed it manually.");
 
     public override FeatureType FeatureType => FeatureType.Actions;
 

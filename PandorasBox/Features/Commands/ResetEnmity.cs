@@ -14,7 +14,7 @@ public unsafe class ResetEnmity : CommandFeature {
     public override string[] Alias => ["/pre"];
 
     public override List<string> Parameters => ["t", "a"];
-    public override string Description => "Resets combat with target dummies. Accepts arguments for t(arget) or a(ll). Defaults to all.";
+    public override string Description => TcLoc.T("Resets combat with target dummies. Accepts arguments for t(arget) or a(ll). Defaults to all.");
     public override void DrawDebug() {
         DebugTools.Value("Target", DebugTools.Describe(Svc.Targets.Target));
         DebugTools.Check("Target is a striking dummy", Svc.Targets.Target is Character { NameId: 541 });

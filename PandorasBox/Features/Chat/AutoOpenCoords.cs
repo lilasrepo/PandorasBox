@@ -19,7 +19,7 @@ namespace PandorasBox.Features.ChatFeature;
 
 internal class AutoOpenCoords : Feature<AutoOpenCoords.Configs> {
     public override string Name => "Auto-Open Map Coords";
-    public override string Description => "Automatically opens the map to coordinates posted in chat.";
+    public override string Description => TcLoc.T("Automatically opens the map to coordinates posted in chat.");
     public override FeatureType FeatureType => FeatureType.ChatFeature;
     public override bool UseAutoConfig => false;
 
@@ -180,12 +180,12 @@ internal class AutoOpenCoords : Feature<AutoOpenCoords.Configs> {
     }
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
-        hasChanged |= ImGui.Checkbox("Include Sonar links", ref Config.IncludeSonar);
-        hasChanged |= ImGui.Checkbox("Ignore <pos> flags", ref Config.IgnorePOS);
-        hasChanged |= ImGui.Checkbox("Set <flag> without opening the map", ref Config.DontOpenMap);
-        hasChanged |= ImGui.Checkbox("Disable while in combat", ref Config.DisableInCombat);
+        hasChanged |= ImGui.Checkbox(TcLoc.L("Include Sonar links"), ref Config.IncludeSonar);
+        hasChanged |= ImGui.Checkbox(TcLoc.L("Ignore <pos> flags"), ref Config.IgnorePOS);
+        hasChanged |= ImGui.Checkbox(TcLoc.L("Set <flag> without opening the map"), ref Config.DontOpenMap);
+        hasChanged |= ImGui.Checkbox(TcLoc.L("Disable while in combat"), ref Config.DisableInCombat);
 
-        if (ImGui.CollapsingHeader("Channel Filters (Whitelist)")) {
+        if (ImGui.CollapsingHeader(TcLoc.L("Channel Filters (Whitelist)"))) {
             ImGui.Indent();
             foreach (XivChatType chatType in Enum.GetValues<XivChatType>()) {
                 if (HiddenChatType.IndexOf(chatType) != -1) continue;

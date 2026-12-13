@@ -13,7 +13,7 @@ namespace PandorasBox.Features.UI;
 public unsafe class AutoSelectTurnin : Feature<AutoSelectTurnin.Configs> {
     public override string Name => "Auto-select Turn-ins";
 
-    public override string Description => "Whenever you have to select an item to turn in, it will automatically fill in the interface.";
+    public override string Description => TcLoc.T("Whenever you have to select an item to turn in, it will automatically fill in the interface.");
 
     public override FeatureType FeatureType => FeatureType.UI;
 

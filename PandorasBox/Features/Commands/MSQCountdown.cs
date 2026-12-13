@@ -11,7 +11,7 @@ public unsafe class MSQCountdown : CommandFeature {
 
     public override bool Disabled => false;
 
-    public override string Description => "Prints a message in chat with how many main scenario quests left in the current expansion you have to complete.";
+    public override string Description => TcLoc.T("Prints a message in chat with how many main scenario quests left in the current expansion you have to complete.");
 
     public override string Command { get; set; } = "/pmsq";
 
