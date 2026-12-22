@@ -79,7 +79,6 @@
 //                    ImGui.Begin($"###RepairAll{node->NodeId}", ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoNavFocus
 //                        | ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoSavedSettings);
 
-
 //                    if (!Repairing)
 //                    {
 //                        if (ImGui.Button($"Repair All###StartRepair", size))
@@ -160,12 +159,12 @@
 //            var values = stackalloc AtkValue[2];
 //            values[0] = new AtkValue()
 //            {
-//                Type = FFXIVClientStructs.FFXIV.Component.GUI.ValueType.Int,
+//                Type = AtkValueType.Int,
 //                Int = one
 //            };
 //            values[1] = new AtkValue()
 //            {
-//                Type = FFXIVClientStructs.FFXIV.Component.GUI.ValueType.Int,
+//                Type = AtkValueType.Int,
 //                Int = two
 //            };
 
@@ -228,6 +227,5 @@
 //            base.Disable();
 //        }
 //    }
-
 
 //}

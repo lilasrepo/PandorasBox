@@ -51,7 +51,7 @@ namespace PandorasBox.Features.UI {
         private unsafe void DisableGlams(AddonEvent type, AddonArgs args) {
             try {
                 var ins = AgentMiragePrismPrismBox.Instance();
-                var list = ((AtkUnitBase*)args.Addon)->GetNodeById(11)->GetAsAtkComponentTreeList();
+                var list = ((AtkUnitBase*)args.Addon.Address)->GetNodeById(11)->GetAsAtkComponentTreeList();
                 var prismList = ins->Data->PrismBoxItems.ToArray();
                 var catalystList = ins->Data->CrystallizeItems.ToArray().Where(x => x.ItemId > 0).Select(x => x.ItemId > 1_000_000 ? x.ItemId - 1_000_000 : x.ItemId).Take(ins->Data->CrystallizeItemCount);
 
@@ -139,10 +139,8 @@ namespace PandorasBox.Features.UI {
 internal static class MirageExtension {
 
     extension(MirageStoreSetItem row) {
-        public RowRef<Item> Set => new(row.ExcelPage.Module, row.RowId, row.ExcelPage.Language);
-        public unsafe Collection<RowRef<Item>> Items => new(row.ExcelPage, parentOffset: row.RowOffset, offset: row.RowOffset, &ItemCtor, size: 11);
+        public RowRef<Item> Set => new(Svc.Data.Excel, row.RowId);
+        // api13: Lumina rows don't expose their page, so the 11 columns are listed instead.
+        public System.Collections.Generic.List<RowRef<Item>> Items => [row.MainHand, row.OffHand, row.Head, row.Body, row.Hands, row.Legs, row.Feet, row.Earrings, row.Necklace, row.Bracelets, row.Ring];
     }
-
-    private static RowRef<Item> ItemCtor(ExcelPage page, uint parentOffset, uint offset, uint i)
-        => new(page.Module, page.ReadUInt32(offset + i * 4), page.Language);
 }

@@ -1,3 +1,4 @@
+using PandorasBox.Helpers;
 using Dalamud.Game.ClientState.GamePad;
 using Dalamud.Hooking;
 using Dalamud.Interface.Components;
@@ -37,7 +38,7 @@ internal class TurboController : Feature<TurboController.Configs> {
 
     public override bool UseAutoConfig => false;
     public override unsafe void Enable() {
-        gamepadPoll ??= Svc.Hook.HookFromAddress<PadDeviceInterface.Delegates.Poll>((nint)PadDevice.StaticVirtualTablePointer->Poll, GamepadPollDetour);
+        gamepadPoll ??= GameHooks.FromAddress<PadDeviceInterface.Delegates.Poll>((nint)PadDevice.StaticVirtualTablePointer->Poll, GamepadPollDetour);
         gamepadPoll?.Enable();
         base.Enable();
     }

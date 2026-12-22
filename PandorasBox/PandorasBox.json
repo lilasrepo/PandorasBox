@@ -13,5 +13,5 @@
     "punish",
     "plugin"
   ],
-  "ChangeLog": "- Disable Pandora Gathering (RIP) and update UI theme."
+  "ChangeLog": "- Updates to search, allowing inventories to be resized natively whilst features are enabled, accessibility and add feature for searching titles."
 }

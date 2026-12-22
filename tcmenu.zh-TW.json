@@ -1,0 +1,16 @@
+{
+  "project": "PandorasBox",
+  "hook": {
+    "file": "PandorasBox/PandorasBox.cs",
+    "after": "public PandorasBox(IDalamudPluginInterface pluginInterface, IFramework framework) {",
+    "expr": "pluginInterface"
+  },
+  "Punchline": {
+    "en": "Do you dare to open Pandora's Box?",
+    "zh": "你敢打開潘朵拉的盒子嗎？"
+  },
+  "Description": {
+    "en": "Pandora's Box is a collection of major QoL tweaks and adjustments.\n\nOpen the box with /pandora",
+    "zh": "潘朵拉的盒子收錄了大量提升便利性的調整功能。\n\n輸入 /pandora 開啟"
+  }
+}

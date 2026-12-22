@@ -131,11 +131,6 @@
       },
       {
         "file": "UI/MainWindow.cs",
-        "find": "ImGui.TextWrapped($\"{feature.Description}\");\r\n            ImGui.PopStyleColor();\r\n\r\n            if (feature.FeatureDisabled) {",
-        "replace": "ImGui.TextWrapped(TcLoc.T(feature.Description));\r\n            ImGui.PopStyleColor();\r\n\r\n            if (feature.FeatureDisabled) {"
-      },
-      {
-        "file": "UI/MainWindow.cs",
         "find": "IconFor(window), $\"{window}\", OpenWindow == window",
         "replace": "IconFor(window), TcLoc.T(window.ToString()), OpenWindow == window"
       },
@@ -146,21 +141,6 @@
       },
       {
         "file": "UI/MainWindow.cs",
-        "find": "var status = feature.FeatureDisabled ? (\"Unavailable\", Theme.Danger)\r\n                : feature.Enabled ? (\"Enabled\", Theme.Success)\r\n                : (\"Disabled\", Theme.TextMuted);",
-        "replace": "var status = feature.FeatureDisabled ? (TcLoc.T(\"Unavailable\"), Theme.Danger)\r\n                : feature.Enabled ? (TcLoc.T(\"Enabled\"), Theme.Success)\r\n                : (TcLoc.T(\"Disabled\"), Theme.TextMuted);"
-      },
-      {
-        "file": "UI/MainWindow.cs",
-        "find": "Widgets.BadgeWidth(feature.FeatureType.ToString())",
-        "replace": "Widgets.BadgeWidth(TcLoc.T(feature.FeatureType.ToString()))"
-      },
-      {
-        "file": "UI/MainWindow.cs",
-        "find": "Widgets.Badge(feature.FeatureType.ToString(), Theme.Info);",
-        "replace": "Widgets.Badge(TcLoc.T(feature.FeatureType.ToString()), Theme.Info);"
-      },
-      {
-        "file": "UI/MainWindow.cs",
         "find": "$\"###spacing{spacing}\", $\"{spacing}\"",
         "replace": "$\"###spacing{spacing}\", TcLoc.T(spacing.ToString())"
       },
@@ -168,6 +148,46 @@
         "file": "UI/MainWindow.cs",
         "find": "Widgets.Chip(\"###NewOnly\", NewChipLabel, newOnly)",
         "replace": "Widgets.Chip(\"###NewOnly\", TcLoc.T(NewChipLabel), newOnly)"
+      },
+      {
+        "file": "UI/MainWindow.cs",
+        "find": "(\"Unavailable\", Theme.Danger)",
+        "replace": "(TcLoc.T(\"Unavailable\"), Theme.Danger)"
+      },
+      {
+        "file": "UI/MainWindow.cs",
+        "find": "(\"Enabled\", Theme.Success)",
+        "replace": "(TcLoc.T(\"Enabled\"), Theme.Success)"
+      },
+      {
+        "file": "UI/MainWindow.cs",
+        "find": "(\"Disabled\", Theme.TextMuted)",
+        "replace": "(TcLoc.T(\"Disabled\"), Theme.TextMuted)"
+      },
+      {
+        "file": "UI/MainWindow.cs",
+        "find": "Enum.GetNames<FeatureType>().Max(Widgets.BadgeWidth)",
+        "replace": "Enum.GetNames<FeatureType>().Max(x => Widgets.BadgeWidth(TcLoc.T(x)))"
+      },
+      {
+        "file": "UI/MainWindow.cs",
+        "find": "Widgets.Badge(feature.FeatureType.ToString(), Theme.Info, categoryWidth);",
+        "replace": "Widgets.Badge(TcLoc.T(feature.FeatureType.ToString()), Theme.Info, categoryWidth);"
+      },
+      {
+        "file": "UI/MainWindow.cs",
+        "find": "$\"###settingsSpacing{spacing}\", $\"{spacing}\"",
+        "replace": "$\"###settingsSpacing{spacing}\", TcLoc.T(spacing.ToString())"
+      },
+      {
+        "file": "UI/MainWindow.cs",
+        "find": "ImGui.TextWrapped($\"{feature.Description}\");\n            ImGui.PopStyleColor();\n\n            if (feature.Parameters.Count > 0) {",
+        "replace": "ImGui.TextWrapped(TcLoc.T(feature.Description));\n            ImGui.PopStyleColor();\n\n            if (feature.Parameters.Count > 0) {"
+      },
+      {
+        "file": "UI/MainWindow.cs",
+        "find": "ImGui.TextWrapped($\"{feature.Description}\");\n            ImGui.PopStyleColor();\n\n            if (feature.FeatureDisabled) {",
+        "replace": "ImGui.TextWrapped(TcLoc.T(feature.Description));\n            ImGui.PopStyleColor();\n\n            if (feature.FeatureDisabled) {"
       }
     ]
   },
@@ -412,7 +432,7 @@
     "Auto-Open Map Coords": "自動打開地圖座標",
     "Auto-Teleport to Map Coords": "自動傳送到地圖座標",
     "Preserve Map Links in Clipboard": "在剪貼簿保留地圖連結",
-    "Callback": "",
+    "Callback": "回呼 (Callback)",
     "Armoire Hunter": "收藏櫃搜尋",
     "Searches all loaded inventories for items that can go into the armoire, and puts a message in your chat indicating what items and where it's found.": "在所有已載入的物品欄中搜尋可放入收藏櫃的道具，並在聊天中顯示是哪些道具及所在位置。",
     "Interact with Target": "與目標互動",
@@ -476,6 +496,48 @@
     "Dense": "密集",
     "Unavailable": "無法使用",
     "Enabled": "已啟用",
-    "New & updated": "新增與更新"
+    "New & updated": "新增與更新",
+    "Only queue out of combat": "只在非戰鬥中排入佇列",
+    "If a gearset can't be equipped yet (in combat, casting, or during the short job change lockout after combat), it's remembered and equipped as soon as it's allowed. Changing zone clears the queue.": "套裝暫時無法更換時（戰鬥中、詠唱中，或戰鬥後短暫的轉職鎖定期間），會先記住，等可以更換時立即換上。切換區域會清除佇列。",
+    "Guarantee NQ item results": "保證獲得普通品質的結果",
+    "Ticks the game's own \"Guarantee NQ item results.\" option in the desynthesis dialog for every item, so nothing you get back is high quality.": "分解每件物品時，自動勾選遊戲分解視窗中保證普通品質的選項，取得的素材都不會是高品質。",
+    "Lays out your 140 inventory slots in as many columns as you like, and optionally in fewer, larger inventories, in the normal, large and expanded inventory windows.": "以你想要的欄數排列 140 格物品欄，也可以合併成數量較少但較大的分頁，適用於一般、大型與展開的物品欄視窗。",
+    "Columns": "欄數",
+    "Slots per inventory": "每個分頁的格數",
+    "Keep the crystals beside the key items, on their tab (expanded window, key items not under the bags)": "將水晶保留在重要物品分頁、放在重要物品旁（展開視窗，且重要物品不在物品欄下方時）",
+    "Show key items under the bags, without their own tab (large and expanded windows)": "在物品欄下方顯示重要物品，不使用獨立分頁（大型與展開視窗）",
+    "Lock the window size (no resizing by dragging its corner; also from right-clicking the window)": "鎖定視窗大小（不能拖曳角落調整；也可以在視窗上按右鍵設定）",
+    "Crystals next to inventory": "水晶顯示在物品欄旁",
+    "On its": "位於",
+    "Stronger dimming (fade items that don't match further)": "加強變暗效果（不符合的物品再淡化）",
+    "Adds a search box to the inventory, chocobo saddlebag, retainer inventory and armoury chest. Items that don't match are greyed out. Optional regex and category or job matching.": "在物品欄、陸行鳥鞍囊、雇員物品欄與兵裝庫加入搜尋框，不符合的物品會變灰。可選用正規表示式，也能比對分類或職業。",
+    "{0}, {1} rows of {2}": "{0}，{1} 列 × {2} 欄",
+    "Crystals in the expanded retainer inventory": "展開的雇員物品欄中的水晶",
+    "Next to inventory": "物品欄旁",
+    "Shows a retainer's 175 inventory slots in inventories of the size and number of columns you choose, instead of 5 inventories of 35, in both the normal and the expanded retainer inventory. Works best with the expanded retainer inventory view.": "以你選擇的大小與欄數顯示雇員的 175 格物品欄，不再固定為 5 個 35 格的分頁，一般與展開檢視都適用。建議搭配展開檢視使用。",
+    "Show \"Hide registered\" checkbox": "顯示「隱藏已登錄」核取方塊",
+    "\"Hide owned\" also counts your retainers, via MogVault if installed": "「隱藏已持有」也計入雇員的物品（需安裝 MogVault）",
+    "Adds a search box to gil shop, currency exchange, item exchange and Grand Company exchange windows. Filters by item name, with optional regex and category or job matching, and can hide items already registered. In the Sundry Splendors and scrip Item Exchange window it can also hide items you own or can't afford, filter by item level (type e.g. \"il 130\", \"il 120-140\" or \"il 130+\"), jump to the next page with matches, and go back to your job's category.": "在金幣商店、貨幣交換、物品交換與大國防聯軍交換視窗加入搜尋框。可依物品名稱篩選，也能使用正規表示式、比對分類或職業，並隱藏已登錄的物品。在工票等物品交換視窗中，還能隱藏已持有或買不起的物品、依品級篩選（例如輸入 \"il 130\"、\"il 120-140\" 或 \"il 130+\"）、跳到下一個有符合項目的頁面，以及回到目前職業的分類。",
+    "Adds a search box to the title selection window, listing only titles whose name contains what's typed.": "在稱號選擇視窗加入搜尋框，只列出名稱包含輸入文字的稱號。",
+    "Adds a Trade All button to the collectables interface for the selected collectable.": "在收藏品交易介面加入「全部交易」按鈕，交易目前選取的收藏品。",
+    "Settings": "設定",
+    "Options that apply to every feature.": "套用到所有功能的選項。",
+    "Search boxes": "搜尋框",
+    "Use regular expressions": "使用正規表示式",
+    "Also search categories and jobs": "同時搜尋分類與職業",
+    "Keybind to jump to the search box": "跳到搜尋框的快捷鍵",
+    "Appearance": "外觀",
+    "Accessibility": "輔助功能",
+    "Features": "功能",
+    "Pause all features": "暫停所有功能",
+    "High contrast": "高對比",
+    "Intensity": "強度",
+    "Larger controls": "放大控制項",
+    "Accent colour": "強調色",
+    "Click to pick any colour": "點擊以選擇任意顏色",
+    "Light theme": "淺色主題",
+    "Spacing": "間距",
+    "Press a letter, number or F key, with any of Ctrl, Alt and Shift. Escape cancels.": "按下字母、數字或 F 鍵，可搭配 Ctrl、Alt 與 Shift。按 Esc 取消。",
+    "Click to change the keybind.": "點擊以變更快捷鍵。"
   }
 }

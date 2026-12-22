@@ -1,185 +1,227 @@
+using Dalamud.Game.Addon.Lifecycle;
+using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using ECommons.DalamudServices;
-using ECommons.ImGuiMethods;
 using ECommons.Throttlers;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using Dalamud.Bindings.ImGui;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
 using PandorasBox.UI;
-using System;
-using System.Numerics;
+using static ECommons.GenericHelpers;
 
-namespace PandorasBox.Features.UI
-{
-    public unsafe class ReduceAll : Feature
-    {
-        public override string Name => "Reduce All Items";
+namespace PandorasBox.Features.UI;
 
-        public override string Description => TcLoc.T("Adds a button to Aetherial Reduction to process all items.");
+public unsafe class ReduceAll : Feature {
+    public override string Name => "Reduce All Items";
 
-        public override FeatureType FeatureType => FeatureType.UI;
+    public override string Description => TcLoc.T("Adds a button to Aetherial Reduction to process all items.");
 
-        internal Overlays Overlay;
+    public override FeatureType FeatureType => FeatureType.UI;
 
-        internal bool Reducing;
-        public override void Enable()
-        {
-            Overlay = new(this);
-            base.Enable();
+    private const string SelectorAddon = "PurifyItemSelector";
+
+    // PurifyItemSelector's nodes. The button takes the place of the column header row.
+    private const uint HeaderRowNodeId = 2;
+    private const uint SeparatorNodeId = 5;
+    private const uint ListNodeId = 6;
+    private const uint NoItemsTextNodeId = 7;
+    private const uint WindowNodeId = 8;
+    // The window frame's pieces that stretch with its height.
+    private static readonly uint[] WindowFrameStretchedNodeIds = [9, 10, 11, 13];
+
+    // The header row is 16 tall; this brings the button up to the game's usual 28.
+    private const int ExtraButtonHeight = 12;
+
+    private AddonButton? button;
+    private nint enlargedAddon;
+
+    internal bool Reducing;
+
+    private GameProgressWindow? progressWindow;
+    private int reducedCount;
+    private int totalToReduce;
+
+    public override void Enable() {
+        button?.Dispose();
+        button = new AddonButton(SelectorAddon, addon => addon->GetNodeById(HeaderRowNodeId), AddonButton.Placement.ReplaceAnchor,
+            label: () => IsMounted ? "Dismount to Reduce" : NeedsFallbackAbort ? "Reducing.\nClick to abort." : "Reduce All",
+            onClick: ToggleReduce,
+            enabled: () => !IsMounted && (!Reducing || NeedsFallbackAbort),
+            onUpdate: AbortIfHidden,
+            pressThroughWhen: () => NeedsFallbackAbort);
+        button.Enable();
+        progressWindow = new GameProgressWindow("Reduce All", "End Reduction", StopReducing);
+        Svc.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, SelectorAddon, OnSelectorSetup);
+        Svc.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, SelectorAddon, OnSelectorFinalize);
+        if (TryGetAddonByName<AtkUnitBase>(SelectorAddon, out var openAddon) && openAddon->IsReady)
+            MakeRoomForButton(openAddon);
+        base.Enable();
+    }
+
+    private void OnSelectorSetup(AddonEvent type, AddonArgs args) => MakeRoomForButton((AtkUnitBase*)args.Addon.Address);
+
+    private void OnSelectorFinalize(AddonEvent type, AddonArgs args) {
+        if (args.Addon.Address == enlargedAddon) enlargedAddon = 0;
+    }
+
+    private void MakeRoomForButton(AtkUnitBase* addon) {
+        if (enlargedAddon == (nint)addon) return;
+        Resize(addon, ExtraButtonHeight);
+        enlargedAddon = (nint)addon;
+    }
+
+    private void RestoreLayout() {
+        if (enlargedAddon == 0) return;
+        if (TryGetAddonByName<AtkUnitBase>(SelectorAddon, out var addon) && (nint)addon == enlargedAddon)
+            Resize(addon, -ExtraButtonHeight);
+        enlargedAddon = 0;
+    }
+
+    // Makes the header row taller by moving everything under it down and growing the window to match.
+    private static void Resize(AtkUnitBase* addon, int delta) {
+        Heighten(addon->GetNodeById(HeaderRowNodeId), delta);
+        foreach (var id in (uint[])[SeparatorNodeId, ListNodeId, NoItemsTextNodeId]) {
+            var node = addon->GetNodeById(id);
+            if (node != null) node->SetYFloat(node->Y + delta);
         }
 
-        public override bool DrawConditions()
-        {
-            return Svc.GameGui.GetAddonByName("PurifyItemSelector", 1) != IntPtr.Zero;
-        }
+        Heighten(addon->RootNode, delta);
+        var windowNode = addon->GetComponentNodeById(WindowNodeId);
+        if (windowNode == null) return;
 
-        public override void Draw()
-        {
-            if (Svc.GameGui.GetAddonByName("PurifyItemSelector", 1) != IntPtr.Zero)
-            {
-                var addon = (AtkUnitBase*)Svc.GameGui.GetAddonByName("PurifyItemSelector", 1).Address;
-                if (addon == null)
-                    return;
+        Heighten(&windowNode->AtkResNode, delta);
+        if (windowNode->Component == null) return;
 
-                if (!addon->IsVisible || !addon->IsFullyLoaded())
-                {
-                    Reducing = false;
-                    TaskManager.Abort();
-                    TaskManager.Enqueue(() => YesAlready.Unlock());
-                    return;
-                }
+        foreach (var id in WindowFrameStretchedNodeIds)
+            Heighten(windowNode->Component->UldManager.SearchNodeById(id), delta);
+    }
 
-                var node = addon->GetNodeById(2);
+    private static void Heighten(AtkResNode* node, int delta) {
+        if (node != null) node->SetHeight((ushort)(node->Height + delta));
+    }
 
-                if (node == null)
-                    return;
+    // Stopping is normally done from the progress window's button; this one only takes over if that window isn't up.
+    private bool NeedsFallbackAbort => Reducing && progressWindow?.IsShown != true;
 
-                if (node->IsVisible())
-                    node->ToggleVisibility(false);
+    private static bool IsMounted => Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Mounted];
 
-                var position = AtkResNodeHelper.GetNodePosition(node);
-                var scale = AtkResNodeHelper.GetNodeScale(node);
-                var size = new Vector2(node->Width, node->Height) * scale;
+    private void AbortIfHidden(AtkUnitBase* addon) {
+        if (addon->IsVisible)
+            return;
 
-                ImGuiHelpers.ForceNextWindowMainViewport();
-                ImGuiHelpers.SetNextWindowPosRelativeMainViewport(position);
+        if (Reducing) progressWindow?.ShowFinished(reducedCount, "Aetherial reduction stopped.");
+        Reducing = false;
+        TaskManager.Abort();
+        TaskManager.Enqueue(YesAlready.Unlock);
+    }
 
-                ImGui.PushStyleColor(ImGuiCol.WindowBg, 0);
-                var oldSize = ImGui.GetFont().Scale;
-                ImGui.GetFont().Scale *= scale.X;
-                ImGui.PushFont(ImGui.GetFont());
-                ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 0f.Scale());
-                ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(0f.Scale(), 0f.Scale()));
-                ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(0f.Scale(), 0f.Scale()));
-                ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f.Scale());
-                ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, size);
-                ImGui.Begin($"###RepairAll{node->NodeId}", ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoNavFocus
-                    | ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoSavedSettings);
-
-                if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Mounted])
-                {
-                    ImGui.Text(TcLoc.T("You are mounted, please dismount"));
-                }
-                else
-                {
-                    if (!Reducing)
-                    {
-                        if (ImGui.Button(TcLoc.L($"Reduce All###StartReduce"), size))
-                        {
-                            Reducing = true;
-                            TaskManager.Enqueue(() => YesAlready.Lock());
-                            TaskManager.Enqueue(() => TryReduceAll());
-                            TaskManager.Enqueue(() => YesAlready.Unlock());
-                        }
-                    }
-                    else
-                    {
-                        if (ImGui.Button(TcLoc.L($"Reducing. Click to abort.###AbortReduce"), size))
-                        {
-                            Reducing = false;
-                            TaskManager.Abort();
-                            TaskManager.Enqueue(() => YesAlready.Unlock());
-                        }
-                    }
-                }
-                ImGui.End();
-                ImGui.PopStyleVar(5);
-                ImGui.GetFont().Scale = oldSize;
-                ImGui.PopFont();
-                ImGui.PopStyleColor();
-
+    private void ToggleReduce() {
+        if (!Reducing) {
+            // Don't start a run that has nothing to do; say so instead.
+            if (!TryGetAddonByName<AtkUnitBase>("PurifyItemSelector", out var addon)) return;
+            if (GetItemCount(addon) == 0) {
+                PrintModuleMessage("There are no items in this list to reduce.");
+                return;
             }
-            else
-            {
+
+            reducedCount = 0;
+            totalToReduce = GetItemCount(addon);
+            progressWindow?.ShowProgress(0, totalToReduce, "Aetherial Reduction");
+            Reducing = true;
+            TaskManager.Enqueue(YesAlready.Lock);
+            TaskManager.Enqueue(TryReduceAll);
+            TaskManager.Enqueue(YesAlready.Unlock);
+        }
+        else {
+            StopReducing();
+        }
+    }
+
+    private void StopReducing() {
+        Reducing = false;
+        TaskManager.Abort();
+        TaskManager.Enqueue(YesAlready.Unlock);
+        progressWindow?.ShowFinished(reducedCount, "Aetherial reduction stopped.");
+    }
+
+    // How many items the window's list is offering.
+    private static int GetItemCount(AtkUnitBase* addon) {
+        var listNode = AtkResNodeHelper.GetNativeNode(addon, 3);
+        var list = listNode != null ? listNode->GetAsAtkComponentList() : null;
+        return list != null ? list->ListLength : 0;
+    }
+
+    private void TryReduceAll() {
+        if (TryGetAddonByName<AtkUnitBase>("PurifyItemSelector", out var addon)) {
+            var length = GetItemCount(addon);
+
+            for (var i = 1; i <= length; i++) {
+                TaskManager.InsertMulti([new(() => SelectFirstItem(addon)), new(ConfirmDialog)]);
+            }
+            // Enqueued, not inserted: an inserted task would run before the items above and clear the flag
+            // while the reduction is still going, turning the abort click into a second start.
+            TaskManager.Enqueue(() => {
                 Reducing = false;
-                TaskManager.Abort();
-                TaskManager.Enqueue(() => YesAlready.Unlock());
-            }
+                progressWindow?.ShowFinished(reducedCount, "Aetherial reduction complete.");
+            });
         }
+    }
 
-        private void TryReduceAll()
-        {
-            var addon = (AtkUnitBase*)Svc.GameGui.GetAddonByName("PurifyItemSelector", 1).Address;
-            if (addon != null)
-            {
-                var length = addon->UldManager.NodeList[3]->GetAsAtkComponentList()->ListLength;
-
-                for (var i = 1; i <= length; i++)
-                {
-                    TaskManager.InsertMulti([new(() => SelectFirstItem(addon)), new(ConfirmDialog)]);
-                }
-                TaskManager.Insert(() => { Reducing = false; return true; });
-            }
-        }
-
-        private bool? ConfirmDialog()
-        {
-            if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Occupied39]) return false;
-            if (Svc.GameGui.GetAddonByName("PurifyResult",1) != IntPtr.Zero)
-            {
-                var addon = (AtkUnitBase*)Svc.GameGui.GetAddonByName("PurifyResult",1).Address;
-                addon->Close(true);
-                return true;
-            }
-
-            return false;
-        }
-
-        private bool? SelectFirstItem(AtkUnitBase* addon)
-        {
-            if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Occupied39]) return false;
-            TaskManager.InsertMulti([new(() => EzThrottler.Throttle("Generating", 1000)), new(() => EzThrottler.Check("Generating"))]);
-
-            var values = stackalloc AtkValue[2];
-            values[0] = new()
-            {
-                Type = FFXIVClientStructs.FFXIV.Component.GUI.ValueType.Int,
-                Int = 12,
-            };
-            values[1] = new()
-            {
-                Type = FFXIVClientStructs.FFXIV.Component.GUI.ValueType.UInt,
-                UInt = 0,
-            };
-
-            addon->FireCallback(2, values);
-
+    private bool? ConfirmDialog() {
+        if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Occupied39]) return false;
+        if (TryGetAddonByName<AtkUnitBase>("PurifyResult", out var addon)) {
+            addon->Close(true);
+            reducedCount++;
+            if (reducedCount < totalToReduce)
+                progressWindow?.ShowProgress(reducedCount, totalToReduce, "Aetherial Reduction");
             return true;
         }
 
-        public override void Disable()
-        {
-            P.Ws.RemoveWindow(Overlay);
-            Overlay = null!;
-            if (Svc.GameGui.GetAddonByName("PurifyItemSelector", 1) != IntPtr.Zero)
-            {
-                var addon = (AtkUnitBase*)Svc.GameGui.GetAddonByName("PurifyItemSelector", 1).Address;
-                var node = addon->UldManager.NodeList[5];
+        return false;
+    }
 
-                node->ToggleVisibility(true);
-            }
+    private bool? SelectFirstItem(AtkUnitBase* addon) {
+        if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Occupied39]) return false;
+        TaskManager.InsertMulti([new(() => EzThrottler.Throttle("Generating", 1000)), new(() => EzThrottler.Check("Generating"))]);
 
-            base.Disable();
+        var values = stackalloc AtkValue[2];
+        values[0] = new() {
+            Type = AtkValueType.Int,
+            Int = 12,
+        };
+        values[1] = new() {
+            Type = AtkValueType.UInt,
+            UInt = 0,
+        };
+
+        addon->FireCallback(2, values);
+
+        return true;
+    }
+
+    public override void DrawDebug() {
+        DebugTools.Value("Reducing", Reducing);
+        var addon = DebugTools.Addon("PurifyItemSelector");
+        if (addon != null) DebugTools.Value("Items in the list", GetItemCount(addon));
+        DebugTools.Addon("PurifyResult");
+        DebugTools.Condition(Dalamud.Game.ClientState.Conditions.ConditionFlag.Mounted, false);
+        DebugTools.Condition(Dalamud.Game.ClientState.Conditions.ConditionFlag.Occupied39, false);
+        DebugTools.Throttle("Generating");
+        if (DebugTools.Button("Stop and clear the Reducing flag", Reducing || TaskManager.IsBusy)) {
+            Reducing = false;
+            TaskManager.Abort();
+            YesAlready.Unlock();
         }
+    }
+
+    public override void Disable() {
+        Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostSetup, SelectorAddon, OnSelectorSetup);
+        Svc.AddonLifecycle.UnregisterListener(AddonEvent.PreFinalize, SelectorAddon, OnSelectorFinalize);
+        RestoreLayout();
+        button?.Dispose();
+        button = null;
+        if (Reducing) StopReducing();
+        progressWindow?.Dispose();
+        progressWindow = null;
+        base.Disable();
     }
 }

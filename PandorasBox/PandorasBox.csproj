@@ -8,7 +8,7 @@
 
     <PropertyGroup>
         <Authors>Puni.sh</Authors>
-        <Version>1.7.0.601</Version>
+        <Version>1.7.0.1002</Version>
         <LangVersion>preview</LangVersion>
         <TargetFramework>net9.0-windows</TargetFramework>
     </PropertyGroup>
@@ -29,19 +29,6 @@
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 
-
-    <ItemGroup>
-      <!-- API12 forward-port: 2 features blocked on game 7.5 struct/delegate
-           renames (CLAUDE.md §4-step-7 B1 stub). Removing the source files
-           drops the features cleanly without touching the rest of the plugin. -->
-      <Compile Remove="Features\UI\Desynth.cs" />
-      <Compile Remove="Features\UI\FCChestQuickDeposit.cs" />
-      <Compile Remove="Features\UI\DisableKnownGlam.cs" />
-      <!-- api13: upstream's native-UI AddonButton is built on KamiToolKit (net10-only NuGet, W-tool-KamiToolKit-NodeBase).
-           The features that use it (ExtractAll/ReduceAll/RepairAll/TradeAllCollectibles/EntrustChocoboDuplicates/
-           PandoraGathering) are kept at their pre-KamiToolKit ImGui-overlay revisions instead (.walkback-paths). -->
-      <Compile Remove="UI\AddonButton.cs" />
-    </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\ECommons\ECommons\ECommons.csproj" />
@@ -76,6 +63,8 @@
 
     <ItemGroup>
         <ProjectReference Include="..\PunishLib\PunishLib\PunishLib.csproj" />
+        <!-- api13: upstream takes KamiToolKit as a net10-only NuGet; ..\KamiToolKit is its HEAD retargeted to net9 / CS 6966. -->
+        <ProjectReference Include="..\KamiToolKit\KamiToolKit.csproj" />
     </ItemGroup>
   <ItemGroup>
     <PackageReference Include="DalamudPackager" Version="13.1.0" />

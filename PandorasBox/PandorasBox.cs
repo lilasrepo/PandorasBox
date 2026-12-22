@@ -8,6 +8,7 @@ using PandorasBox.Features;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.IPC;
 using PandorasBox.UI;
+using KamiToolKit;
 using PunishLib;
 using System;
 using System.Collections.Generic;
@@ -30,7 +31,7 @@ public class PandorasBox : IDalamudPlugin {
     public List<FeatureProvider> FeatureProviders = [];
     private readonly FeatureProvider provider;
     public IEnumerable<BaseFeature> Features => FeatureProviders.Where(x => !x.Disposed).SelectMany(x => x.Features).OrderBy(x => x.Name);
-    public PandorasBox(IDalamudPluginInterface pluginInterface, IFramework framework) {
+    public PandorasBox(IDalamudPluginInterface pluginInterface, IFramework framework) { TcMenu.Init(pluginInterface);
         P = this;
         Ws = new();
         MainWindow = new();
@@ -42,9 +43,9 @@ public class PandorasBox : IDalamudPlugin {
         try {
             await framework.RunOnFrameworkThread(() => ECommonsMain.Init(pluginInterface, P, ECommons.Module.All));
 
-            // porting-note(api13): upstream initialises KamiToolKit here for its native-UI AddonButton; KamiToolKit
-            // is a net10-only NuGet (W-tool-KamiToolKit-NodeBase) and the features that need it keep their ImGui
-            // overlays on TC, so there is nothing to initialise.
+            // Native UI nodes need KamiToolKit ready before any feature is enabled.
+            await KamiToolKitLibrary.InitializeAsync(pluginInterface, Name);
+            kamiToolKitReady = true;
 
             await framework.RunOnFrameworkThread(Initialize);
         }
@@ -77,8 +78,9 @@ public class PandorasBox : IDalamudPlugin {
 
     public void Dispose() {
         Svc.Commands.RemoveHandler(CommandName);
-        foreach (var f in Features.Where(x => x is not null && x.Enabled)) {
-            f.Disable();
+        // Turning a feature off keeps its hooks, so every feature is disposed, not only those still on.
+        foreach (var f in Features.Where(x => x is not null)) {
+            if (f.Enabled) f.Disable();
             f.Dispose();
         }
 
@@ -94,6 +96,10 @@ public class PandorasBox : IDalamudPlugin {
         FeatureProviders.Clear();
         PandoraIPC.Dispose();
         Events.Disable();
+
+        // Last, so every feature has already removed its own nodes.
+        if (kamiToolKitReady)
+            KamiToolKitLibrary.Dispose();
     }
 
     private void OnCommand(string command, string args) {

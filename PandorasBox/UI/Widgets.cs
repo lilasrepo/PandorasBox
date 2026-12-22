@@ -268,7 +268,9 @@ internal static class Widgets {
     private const float FlashSweep = 0.35f, FlashFade = 0.55f;
 
     /// <summary>A feature was turned on: its card flashes the accent outline.</summary>
-    public static void FlashCard(string key) => ToggleFlashes[key] = ImGui.GetTime();
+    public static void FlashCard(string key) {
+        if (!Theme.ReduceMotion) ToggleFlashes[key] = ImGui.GetTime();
+    }
 
     /// <summary>
     ///     The accent outline sweeping across the current card (a child window) from left to
@@ -537,17 +539,18 @@ internal static class Widgets {
     }
 
     /// <summary>A small rounded label. Draws inline and advances the cursor.</summary>
-    public static void Badge(string text, Vector4? color = null) {
+    /// <param name="minWidth">Widens the pill to at least this, centring the text, so badges in a column line up.</param>
+    public static void Badge(string text, Vector4? color = null, float minWidth = 0f) {
         var c = color ?? Theme.Accent;
         var padX = Theme.Px(Theme.Space.Sm);
         var padY = Theme.Px(2f);
         var textSize = ImGui.CalcTextSize(text);
-        var size = new Vector2(textSize.X + padX * 2f, textSize.Y + padY * 2f);
+        var size = new Vector2(MathF.Max(textSize.X + padX * 2f, minWidth), textSize.Y + padY * 2f);
 
         var pos = ImGui.GetCursorScreenPos();
         var draw = ImGui.GetWindowDrawList();
         draw.AddRectFilled(pos, pos + size, Theme.U32(c with { W = 0.16f }), size.Y / 2f);
-        draw.AddText(pos + new Vector2(padX, padY), Theme.U32(c), text);
+        draw.AddText(pos + new Vector2((size.X - textSize.X) / 2f, padY), Theme.U32(c), text);
 
         ImGui.Dummy(size);
     }
