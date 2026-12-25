@@ -9,7 +9,7 @@ internal static class TcMenu
     // property, English fallback, zh-TW
     private static readonly string[][] Texts =
     {
-        new[] { "Punchline", "Do you dare to open Pandora's Box?", "你敢打開潘朵拉的盒子嗎？" },
+        new[] { "Punchline", "Do you dare to open Pandora's Box?", "便利功能合集：自動衝刺、開寶箱、背包搜尋等。" },
         new[] { "Description", "Pandora's Box is a collection of major QoL tweaks and adjustments.\n\nOpen the box with /pandora", "潘朵拉的盒子收錄了大量提升便利性的調整功能。\n\n輸入 /pandora 開啟" },
     };
 
