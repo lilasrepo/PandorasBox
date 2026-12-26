@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 // Structs upstream takes from a newer FFXIVClientStructs than api13 ships (CS 6966). Layouts are upstream
-// ClientStructs' own; every offset below was matched against the TC client 2026.11.05 executable. Drop this file once
+// ClientStructs' own; unless noted, every offset below was matched against the TC client 2026.11.05 executable. Drop this file once
 // the reference ClientStructs has them.
 namespace PandorasBox.TcCompat;
 
@@ -17,6 +17,13 @@ public unsafe struct AgentInclusionShop {
 
     public static AgentInclusionShop* Instance()
         => (AgentInclusionShop*)FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentModule.Instance()->GetAgentByInternalId(FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentId.InclusionShop);
+}
+
+// Not matched against the executable: upstream's offsets, on an AtkUnitBase that is 0x238 on both sides.
+[StructLayout(LayoutKind.Explicit, Size = 0x248)]
+public unsafe struct AddonSalvageAutoDialog {
+    [FieldOffset(0x238)] public AtkComponentButton* EndDesynthesisButton;
+    [FieldOffset(0x240)] public bool IsDesynthesizing;
 }
 
 [StructLayout(LayoutKind.Explicit, Size = 897 * 4)]

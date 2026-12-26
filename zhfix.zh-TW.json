@@ -1,0 +1,55 @@
+{
+ "_comment": "TC-only wording fixes to upstream zh-Hant (tcloc.py fix_tree): names as in the TC client's sheets",
+ "fixes": [
+  {
+   "file": "PandorasBox/Resources/Features/Actions/ActionsStrings.zh-Hant.resx",
+   "find": "<value>在野外且尚未召喚陸行鳥時，自動使用基薩爾野菜。</value>",
+   "replace": "<value>在野外且尚未召喚陸行鳥時，自動使用基沙爾野菜。</value>"
+  },
+  {
+   "file": "PandorasBox/Resources/Features/Actions/ActionsStrings.zh-Hant.resx",
+   "find": "<value>切換為學者或召喚士時，自動召喚小仙女或寶石獸。</value>",
+   "replace": "<value>切換為學者或召喚士時，自動召喚小仙女或卡邦庫爾。</value>"
+  },
+  {
+   "file": "PandorasBox/Resources/Features/Actions/ActionsStrings.zh-Hant.resx",
+   "find": "<value>自動召喚小仙女/寶石獸</value>",
+   "replace": "<value>自動召喚小仙女/卡邦庫爾</value>"
+  },
+  {
+   "file": "PandorasBox/Resources/Features/Commands/CommandsStrings.zh-Hant.resx",
+   "find": "<value>快速將多個套裝連結到一個投影模板。</value>",
+   "replace": "<value>快速將多個套裝連結到一個投影範本。</value>"
+  },
+  {
+   "file": "PandorasBox/Resources/Features/Commands/CommandsStrings.zh-Hant.resx",
+   "find": "<value>投影模板編號無效",
+   "replace": "<value>投影範本編號無效"
+  },
+  {
+   "file": "PandorasBox/Resources/Features/Commands/CommandsStrings.zh-Hant.resx",
+   "find": "<value>投影模板連結</value>",
+   "replace": "<value>投影範本連結</value>"
+  },
+  {
+   "file": "PandorasBox/Resources/Features/Commands/CommandsStrings.zh-Hant.resx",
+   "find": "<value>→ 投影模板 </value>",
+   "replace": "<value>→ 投影範本 </value>"
+  },
+  {
+   "file": "PandorasBox/Resources/Features/Other/OtherStrings.zh-Hant.resx",
+   "find": "<value>排除「曉月的終焉」區域</value>",
+   "replace": "<value>排除「曉月之終途」區域</value>"
+  },
+  {
+   "file": "PandorasBox/Resources/Features/Other/OtherStrings.zh-Hant.resx",
+   "find": "<value>排除「漆黑的反叛者」區域</value>",
+   "replace": "<value>排除「漆黑反叛者」區域</value>"
+  },
+  {
+   "file": "PandorasBox/Resources/Features/Other/OtherStrings.zh-Hant.resx",
+   "find": "<value>排除「紅蓮的解放者」區域</value>",
+   "replace": "<value>排除「紅蓮解放者」區域</value>"
+  }
+ ]
+}
