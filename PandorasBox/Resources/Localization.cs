@@ -75,7 +75,7 @@ internal static class Localization {
         onChanged?.Invoke();
     }
 
-    private static CultureInfo ChosenCulture => CultureFor(PandorasBox.Config.Language ?? Svc.PluginInterface.UiLanguage);
+    private static CultureInfo ChosenCulture => CultureFor(PandorasBox.Config.Language ?? (Svc.PluginInterface.UiLanguage is "zh" ? "tw" : Svc.PluginInterface.UiLanguage)); // TC: Dalamud reports "zh" on a Traditional Chinese Windows when no language was chosen
 
     private static void SetCulture(CultureInfo culture) {
         Culture = culture;
